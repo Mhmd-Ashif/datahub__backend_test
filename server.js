@@ -59,7 +59,7 @@ app.get("/api/cronv2", (req, res) => {
   console.log("app waked via Cron V2");
   res.send("V2").status(200);
 });
-// send request for about every 9 mins
+// send request for about every 9 min
 app.get("/api/cronv3", (req, res) => {
   console.log("app waked via Cron V3");
   res.send("V3").status(200);
