@@ -1,7 +1,7 @@
 const { Question } = require("../models/models");
 
 async function createQuestion(data) {
-  return await new Question(data).save();
+  return await Question.insertMany(data);
 }
 
 async function getAll() {

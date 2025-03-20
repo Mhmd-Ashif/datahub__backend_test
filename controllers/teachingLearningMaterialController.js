@@ -73,6 +73,11 @@
 // const TeachingLearningMaterial = require("../models/teachingLearningMaterial");
 const { TeachingLearningMaterial } = require("../models/models");
 const asyncHandler = require("express-async-handler");
+const {
+  addInspection,
+  updateInspection,
+  deleteInspection,
+} = require("../services/teachingLearningMaterialService");
 
 // Get all materials
 const getAllMaterials = asyncHandler(async (req, res) => {
@@ -131,9 +136,36 @@ const deleteMaterial = asyncHandler(async (req, res) => {
   });
 });
 
+// Add a new inspection to a specific material
+const _addInspection = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const material = await addInspection(id, req.body);
+  res.status(201).json({ data: material });
+});
+
+// Update an inspection
+const _updateInspection = asyncHandler(async (req, res) => {
+  const { materialId, inspectionId } = req.params;
+  console.log(materialId, inspectionId);
+  const material = await updateInspection(materialId, inspectionId, req.body);
+  res.status(200).json({ data: material });
+});
+
+// Delete an inspection
+const _deleteInspection = asyncHandler(async (req, res) => {
+  const { materialId, inspectionId } = req.params;
+  const material = await deleteInspection(materialId, inspectionId);
+  res
+    .status(200)
+    .json({ message: "Inspection deleted successfully", data: material });
+});
+
 module.exports = {
   getAllMaterials,
   createMaterial,
   updateMaterial,
   deleteMaterial,
+  _addInspection,
+  _updateInspection,
+  _deleteInspection,
 };

@@ -19,14 +19,27 @@
 
 // module.exports = router;
 
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const teachingLearningMaterialController = require('../controllers/teachingLearningMaterialController');
+const teachingLearningMaterialController = require("../controllers/teachingLearningMaterialController");
 
 // CRUD Routes
-router.get('/', teachingLearningMaterialController.getAllMaterials);
-router.post('/', teachingLearningMaterialController.createMaterial);
-router.put('/:id', teachingLearningMaterialController.updateMaterial);
-router.delete('/:id', teachingLearningMaterialController.deleteMaterial);
+router.get("/", teachingLearningMaterialController.getAllMaterials);
+router.post("/", teachingLearningMaterialController.createMaterial);
+router.put("/:id", teachingLearningMaterialController.updateMaterial);
+router.delete("/:id", teachingLearningMaterialController.deleteMaterial);
+
+router.post(
+  "/inspection/:id",
+  teachingLearningMaterialController._addInspection
+);
+router.put(
+  "/inspection/:materialId/:inspectionId",
+  teachingLearningMaterialController._updateInspection
+);
+router.delete(
+  "/inspection/:materialId/:inspectionId",
+  teachingLearningMaterialController._deleteInspection
+);
 
 module.exports = router;

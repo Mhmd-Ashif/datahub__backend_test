@@ -936,6 +936,21 @@ const teachingLearningMaterialSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    inspections: [
+      {
+        date: {
+          type: Date,
+          required: true,
+        },
+        remarks: {
+          type: String,
+        },
+        userName: {
+          type: String,
+          required: true,
+        },
+      },
+    ],
   },
   { timestamps: true }
 );
