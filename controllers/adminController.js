@@ -1,3 +1,4 @@
+const { get } = require("mongoose");
 const adminService = require("../services/adminService");
 
 async function createAdmin(req, res) {
@@ -96,6 +97,15 @@ async function editAccess(req, res) {
   }
 }
 
+const getUsernames = async (req, res) => {
+  try {
+    const usernames = await adminService.getAllUsernames();
+    res.status(200).json(usernames);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
 module.exports = {
   createAdmin,
   createStaff,
@@ -106,4 +116,5 @@ module.exports = {
   addStudents,
   removeStudents,
   editAccess,
+  getUsernames,
 };

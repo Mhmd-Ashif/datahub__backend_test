@@ -14,4 +14,6 @@ router.put("/admin/staff/add-student", adminController.addStudents);
 router.put("/admin/staff/remove-student", adminController.removeStudents);
 router.put("/admin/staff/access", adminController.editAccess);
 
+router.get("/admin/get-all-staff-usernames", adminController.getUsernames);
+
 module.exports = router;

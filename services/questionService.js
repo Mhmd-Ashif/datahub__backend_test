@@ -1,3 +1,4 @@
+const { default: mongoose } = require("mongoose");
 const { Question } = require("../models/models");
 
 async function createQuestion(data) {
@@ -96,36 +97,64 @@ async function getIndividualQByTitle(data) {
 //   // Wait for all update operations to complete
 //   return await Promise.all(updatePromises);
 // }
+// async function updateIndividualQuestion(updates) {
+//   const updatePromises = updates.map(({ id, data }) => {
+//     // Create an update object with the required fields
+//     const updateData = { question: data.question };
+
+//     // Conditionally add questionNo if it exists
+//     if (data.questionNo !== undefined) {
+//       updateData.questionNo = data.questionNo;
+//     }
+
+//     // Conditionally add options if the array is present
+//     if (Array.isArray(data.options) && data.options.length > 0) {
+//       updateData.options = data.options;
+//     }
+
+//     // Conditionally add colors if the array is present
+//     if (Array.isArray(data.colors) && data.colors.length > 0) {
+//       updateData.colors = data.colors;
+//     }
+
+//     // Update the document in the database
+//     return Question.findByIdAndUpdate(id, updateData);
+//   });
+
+//   // Wait for all update operations to complete
+//   return await Promise.all(updatePromises);
+// }
+
 async function updateIndividualQuestion(updates) {
-  const updatePromises = updates.map(({ id, data }) => {
-    // Create an update object with the required fields
-    const updateData = { question: data.question };
+  const updatePromises = updates.map(async ({ id, data }) => {
+    const oldQuestion = await Question.findById(id);
+    if (!oldQuestion) throw new Error(`Question with ID ${id} not found`);
 
-    // Conditionally add questionNo if it exists
-    if (data.questionNo !== undefined) {
-      updateData.questionNo = data.questionNo;
-    }
+    // Archive old question
+    await Question.findByIdAndUpdate(id, { archieved: true });
 
-    // Conditionally add options if the array is present
-    if (Array.isArray(data.options) && data.options.length > 0) {
-      updateData.options = data.options;
-    }
+    // Create a new version of the question
+    const newQuestion = new Question({
+      ...oldQuestion.toObject(), // Copy old data
+      ...data, // Apply updates
+      version: oldQuestion.version + 1, // Increment version
+      previousVersion: oldQuestion._id, // Link to old question
+      archived: false, // Ensure new version is active
+      _id: new mongoose.Types.ObjectId(), // Assign a new ID
+    });
 
-    // Conditionally add colors if the array is present
-    if (Array.isArray(data.colors) && data.colors.length > 0) {
-      updateData.colors = data.colors;
-    }
-
-    // Update the document in the database
-    return Question.findByIdAndUpdate(id, updateData);
+    return await newQuestion.save();
   });
 
-  // Wait for all update operations to complete
   return await Promise.all(updatePromises);
 }
 
 async function delQ(id) {
-  return await Question.findByIdAndDelete(id);
+  return await Question.findByIdAndUpdate(
+    id,
+    { archieved: true },
+    { new: true }
+  );
 }
 
 async function delName(name) {

@@ -65,6 +65,24 @@ async function editAccess(staffId, data) {
   );
 }
 
+const getAllUsernames = async () => {
+  try {
+    // Fetch usernames from both collections
+    const adminUsernames = await Admin.find({}, "userName");
+    const staffUsernames = await Staff.find({}, "userName");
+
+    // Combine and format the output
+    const allUsernames = [
+      ...adminUsernames.map((admin) => admin.userName),
+      ...staffUsernames.map((staff) => staff.userName),
+    ];
+
+    return allUsernames;
+  } catch (error) {
+    throw new Error("Error fetching usernames: " + error.message);
+  }
+};
+
 module.exports = {
   createAdmin,
   createStaff,
@@ -75,4 +93,5 @@ module.exports = {
   addStudents,
   removeStudents,
   editAccess,
+  getAllUsernames,
 };

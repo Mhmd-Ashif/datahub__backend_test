@@ -852,7 +852,15 @@ const QuestionSchema = new mongoose.Schema(
     },
     options: [String],
     colors: [String],
-    groups: [GroupQuestionSchema], // right or left
+    groups: [GroupQuestionSchema],
+    archieved: {
+      type: Boolean,
+      default: false,
+    }, // right or left
+
+    // ✅ Versioning fields
+    version: { type: Number, required: true, default: 1 },
+    previousVersion: { type: mongoose.Schema.Types.ObjectId, ref: "Question" },
   },
   { timestamps: true }
 );

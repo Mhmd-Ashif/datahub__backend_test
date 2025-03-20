@@ -334,9 +334,9 @@ connectDB();
 
 // mongoose.connection.on("open", async () => {
 //   try {
-//     await TeachingLearningMaterial.updateMany(
-//       { archieved: { $exists: true } }, // Match documents that have the "archieved" field
-//       { $unset: { archieved: "" } } // Remove the "archieved" field
+//     await Question.updateMany(
+//       { version: { $exists: false } }, // Match documents that have the "archieved" field
+//       { $set: { version: 1 } } // Remove the "archieved" field
 //     );
 //     console.log("Archieved field removed from all documents");
 //   } catch (error) {
