@@ -49,7 +49,7 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
-// send request for about every 5 mins
+// send request for about every 5 minss
 app.get("/api/cronv1", async (req, res) => {
   console.log("app waked via cron V1");
   res.send("V1").status(200);
