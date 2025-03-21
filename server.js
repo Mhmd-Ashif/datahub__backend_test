@@ -242,6 +242,26 @@ console.log(process.env.MONGO_URI);
 //   }
 // };
 
+async function updateReasonBox() {
+  try {
+    const result = await Question.updateMany(
+      {
+        branch: "vocational",
+        type: { $in: ["boolean", "multiple-choice"] },
+      },
+      {
+        $set: { reasonBox: true },
+      }
+    );
+
+    console.log(`Updated ${result.modifiedCount} documents successfully`);
+    return result;
+  } catch (error) {
+    console.error("Error updating documents:", error);
+    throw error;
+  }
+}
+
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI, {
@@ -254,6 +274,9 @@ const connectDB = async () => {
     // await syncModels();
     // console.log("synced");
     // await migrateSchemas();
+    // updateReasonBox()
+    //   .then((result) => console.log("Operation completed"))
+    //   .catch((err) => console.log("Operation failed"));
   } catch (error) {
     console.error(`Error: ${error.message}`);
     process.exit(1);
