@@ -113,7 +113,7 @@ app.use("/api/selfhelp-assessments", assessmentRoutes);
 app.use("/api/all-assessments", assessmentRoutes);
 
 // added a unique constrains to fix duplication data - only one child can have one template
-// and speech profile - fixed ✅
+// and speech profile - fixed ✅s
 app.use("/api/templatecase", assessmentRoutes);
 app.use("/api/speechlanguage", assessmentRoutes);
 
