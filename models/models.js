@@ -288,6 +288,9 @@ const SelfHelpSkillAssessmentSchema = new mongoose.Schema(
         color: {
           type: String,
         },
+        reason: {
+          type: String,
+        },
       },
     ],
   },
@@ -447,6 +450,9 @@ const SecondaryAssessmentSchema = new mongoose.Schema(
         color: {
           type: String,
         },
+        reason: {
+          type: String,
+        },
       },
     ],
   },
@@ -503,6 +509,9 @@ const VocationalAssessmentSchema = new mongoose.Schema(
         color: {
           type: String,
         },
+        reason: {
+          type: String,
+        }
       },
     ],
   },

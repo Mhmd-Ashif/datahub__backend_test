@@ -84,22 +84,29 @@ exports.getLatestAssessment = async (req, res) => {
 };
 
 exports.updateRecord = async (req, res) => {
-  console.log("Route accessed - getAssessment");
   const modelName = req.params.model;
   const model = modelMap[modelName];
-  console.log("Model name from params:", modelName);
-  console.log("ModelMap:", modelMap);
-  console.log("Selected model:", model, "Assessment ID:", req.params.id);
 
+  console.log("this is body");
+  console.log(req.body);
   // Check if model exists in modelMap
   if (!model) {
     return res.status(400).json({ message: "Invalid assessment type!" });
   }
   try {
+    const updateData = { ...req.body };
+
+    if (req.body.startDate) {
+      updateData.startDate = new Date(req.body.startDate);
+    }
+    if (req.body.endDate) {
+      updateData.endDate = new Date(req.body.endDate);
+    }
+
     const result = await assessmentService.updateAssessmentRecord(
       model,
       req.params.id,
-      req.body
+      updateData
     );
     console.log(result);
     res.status(200).json({ message: result });

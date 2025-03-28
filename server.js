@@ -49,7 +49,7 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
-// send request for about every 5 mins
+// send request for about every 5 minss
 app.get("/api/cronv1", async (req, res) => {
   console.log("app waked via cron V1");
   res.send("V1").status(200);
@@ -113,7 +113,7 @@ app.use("/api/selfhelp-assessments", assessmentRoutes);
 app.use("/api/all-assessments", assessmentRoutes);
 
 // added a unique constrains to fix duplication data - only one child can have one template
-// and speech profile - fixed ✅
+// and speech profile - fixed ✅s
 app.use("/api/templatecase", assessmentRoutes);
 app.use("/api/speechlanguage", assessmentRoutes);
 
@@ -242,6 +242,26 @@ console.log(process.env.MONGO_URI);
 //   }
 // };
 
+async function updateReasonBox() {
+  try {
+    const result = await Question.updateMany(
+      {
+        branch: "vocational",
+        type: { $in: ["boolean", "multiple-choice"] },
+      },
+      {
+        $set: { reasonBox: true },
+      }
+    );
+
+    console.log(`Updated ${result.modifiedCount} documents successfully`);
+    return result;
+  } catch (error) {
+    console.error("Error updating documents:", error);
+    throw error;
+  }
+}
+
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI, {
@@ -254,6 +274,9 @@ const connectDB = async () => {
     // await syncModels();
     // console.log("synced");
     // await migrateSchemas();
+    // updateReasonBox()
+    //   .then((result) => console.log("Operation completed"))
+    //   .catch((err) => console.log("Operation failed"));
   } catch (error) {
     console.error(`Error: ${error.message}`);
     process.exit(1);

@@ -69,6 +69,8 @@ async function updateAssessmentRecord(model, id, data) {
 
   if (data.goal) updateObj.goal = data.goal;
   if (data.review) updateObj.review = data.review;
+  if (data.startDate) updateObj.startDate = data.startDate;
+  if (data.endDate) updateObj.endDate = data.endDate;
 
   // Update the record in the database
   return await model.findByIdAndUpdate(id, updateObj, { new: true });
