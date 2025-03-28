@@ -49,6 +49,10 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
+app.get("/", (req, res) => {
+  res.status(200).json({ msg: "Welcome to DataHub" });
+});
+
 // send request for about every 5 minss
 app.get("/api/cronv1", async (req, res) => {
   console.log("app waked via cron V1");
