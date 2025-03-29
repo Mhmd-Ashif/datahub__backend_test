@@ -28,12 +28,134 @@ async function updateHomeProgram(id, data) {
   return updatedHomeProgram;
 }
 
+// async function updateHomeProgramFull(id, data) {
+//   const updatedHomeProgramF = await HomeProgram.findByIdAndUpdate(
+//     id,
+//     { $set: data },
+//     { new: true }
+//   );
+//   return updatedHomeProgramF;
+// }
+
 async function updateHomeProgramFull(id, data) {
+  // Check if noOfDays, startDate, or endDate has changed
+  if (data.noOfDays || data.startDate || data.endDate) {
+    // Fetch the current program to compare or use its data
+    const currentProgram = await HomeProgram.findById(id);
+
+    // If noOfDays, startDate, or endDate changed, update repetitions for all exercises
+    if (
+      data.noOfDays !== currentProgram.noOfDays ||
+      data.startDate !== currentProgram.startDate ||
+      data.endDate !== currentProgram.endDate
+    ) {
+      // Calculate new repetition dates based on the new parameters
+      const noOfDays = data.noOfDays || currentProgram.noOfDays;
+      const startDate = data.startDate || currentProgram.startDate;
+
+      // If exercises exist in the incoming data, update them
+      if (data.exercises && data.exercises.length > 0) {
+        // Create updated exercises array with new repetition dates
+        data.exercises = data.exercises.map((exercise) => {
+          // Generate new repetition array
+          const repetitions = [];
+          const start = new Date(startDate);
+
+          for (let i = 0; i < parseInt(noOfDays); i++) {
+            const date = new Date(start);
+            date.setDate(date.getDate() + i);
+            repetitions.push({
+              date: date.toISOString(),
+              completed: false,
+              feedback: "",
+            });
+          }
+
+          // Transfer completion status and feedback from existing repetitions if possible
+          if (currentProgram.exercises) {
+            const existingExercise = currentProgram.exercises.find(
+              (ex) =>
+                ex._id &&
+                exercise._id &&
+                ex._id.toString() === exercise._id.toString()
+            );
+
+            if (existingExercise && existingExercise.repetitions) {
+              repetitions.forEach((rep, index) => {
+                const matchingRep = existingExercise.repetitions.find(
+                  (oldRep) =>
+                    new Date(oldRep.date).toDateString() ===
+                    new Date(rep.date).toDateString()
+                );
+
+                if (matchingRep) {
+                  repetitions[index].completed = matchingRep.completed;
+                  repetitions[index].feedback = matchingRep.feedback;
+                  if (matchingRep._id) {
+                    repetitions[index]._id = matchingRep._id;
+                  }
+                }
+              });
+            }
+          }
+
+          return {
+            ...exercise,
+            repetitions,
+          };
+        });
+      } else if (currentProgram.exercises) {
+        // If no exercises in incoming data, update the current program's exercises
+        data.exercises = currentProgram.exercises.map((exercise) => {
+          // Generate new repetition array
+          const repetitions = [];
+          const start = new Date(startDate);
+
+          for (let i = 0; i < parseInt(noOfDays); i++) {
+            const date = new Date(start);
+            date.setDate(date.getDate() + i);
+            repetitions.push({
+              date: date.toISOString(),
+              completed: false,
+              feedback: "",
+            });
+          }
+
+          // Transfer completion status and feedback from existing repetitions where dates match
+          if (exercise.repetitions) {
+            repetitions.forEach((rep, index) => {
+              const matchingRep = exercise.repetitions.find(
+                (oldRep) =>
+                  new Date(oldRep.date).toDateString() ===
+                  new Date(rep.date).toDateString()
+              );
+
+              if (matchingRep) {
+                repetitions[index].completed = matchingRep.completed;
+                repetitions[index].feedback = matchingRep.feedback;
+                if (matchingRep._id) {
+                  repetitions[index]._id = matchingRep._id;
+                }
+              }
+            });
+          }
+
+          return {
+            ...exercise,
+            repetitions,
+          };
+        });
+      }
+    }
+  }
+
+  // Update the program with all the changes
   const updatedHomeProgramF = await HomeProgram.findByIdAndUpdate(
     id,
     { $set: data },
     { new: true }
   );
+
   return updatedHomeProgramF;
 }
 
