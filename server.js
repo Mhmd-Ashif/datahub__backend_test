@@ -266,6 +266,117 @@ async function updateReasonBox() {
   }
 }
 
+async function cleanAssessments() {
+  const assessments = await SelfHelpSkillAssessment.find();
+
+  for (const assessment of assessments) {
+    const originalLength = assessment.answers.length;
+
+    // Filter out answers with null questionId
+    assessment.answers = assessment.answers.filter(
+      (ans) => ans.questionId.toString() !== "6711f58c976bb861c9cbb401"
+    );
+
+    if (assessment.answers.length !== originalLength) {
+      console.log(`Updated assessment: ${assessment._id}`);
+      await assessment.save();
+    }
+  }
+
+  console.log("Cleanup complete.");
+}
+
+async function updateAllBranches() {
+  try {
+    const questions = await Question.find({
+      branch: { $in: ["selfhelp", "secondary", "vocational"] },
+    });
+
+    for (const question of questions) {
+      if (["selfhelp", "secondary"].includes(question.branch)) {
+        question.options = ["With Help", "With Verbal Prompt", "Without Help"];
+        question.colors = ["red", "blue", "green"];
+      } else if (question.branch === "vocational") {
+        question.options = ["Full Support", "Minimum Support", "Independent"];
+        question.colors = ["red", "blue", "green"];
+      }
+
+      await question.save();
+      console.log(
+        `✅ Updated question: ${question._id} (branch: ${question.branch})`
+      );
+    }
+
+    console.log("✨ All matching questions updated successfully.");
+  } catch (err) {
+    console.error("❌ Error updating questions:", err);
+  }
+}
+
+const normalizeAnswer = (answer, branch) => {
+  const mappings = {
+    selfhelp: {
+      "with help": ["With Help", "red"],
+      "with verbal prompt": ["With Verbal Prompt", "blue"],
+      "without help": ["Without Help", "green"],
+    },
+    secondary: {
+      "with help": ["With Help", "red"],
+      "with verbal prompt": ["With Verbal Prompt", "blue"],
+      "without help": ["Without Help", "green"],
+    },
+    vocational: {
+      "full support": ["Full Support", "red"],
+      "minimum support": ["Minimum Support", "blue"],
+      independent: ["Independent", "green"],
+    },
+  };
+
+  const lower = answer.toLowerCase();
+  const [newAnswer, color] = mappings[branch]?.[lower] || [answer, null];
+  return { newAnswer, color };
+};
+
+async function updateAssessmentAnswers() {
+  try {
+    const assessmentsToUpdate = [
+      { model: SelfHelpSkillAssessment, branch: "selfhelp" },
+      { model: SecondaryAssessment, branch: "secondary" },
+      { model: VocationalAssessment, branch: "vocational" },
+    ];
+
+    for (const { model, branch } of assessmentsToUpdate) {
+      const assessments = await model.find();
+
+      for (const doc of assessments) {
+        let updated = false;
+
+        doc.answers = doc.answers.map((ans) => {
+          const { newAnswer, color } = normalizeAnswer(ans.answer, branch);
+          if (ans.answer !== newAnswer || ans.color !== color) {
+            updated = true;
+            return {
+              ...ans.toObject(),
+              answer: newAnswer,
+              color,
+            };
+          }
+          return ans;
+        });
+
+        if (updated) {
+          await doc.save();
+          console.log(`✅ Updated assessment: ${doc._id} (${branch})`);
+        }
+      }
+    }
+
+    console.log("🎉 All assessments updated!");
+  } catch (err) {
+    console.error("❌ Error updating assessments:", err);
+  }
+}
+
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI, {
@@ -281,6 +392,9 @@ const connectDB = async () => {
     // updateReasonBox()
     //   .then((result) => console.log("Operation completed"))
     //   .catch((err) => console.log("Operation failed"));
+    // await cleanAssessments().catch((err) => console.error(err));
+    // await updateAllBranches();
+    // await updateAssessmentAnswers();
   } catch (error) {
     console.error(`Error: ${error.message}`);
     process.exit(1);
