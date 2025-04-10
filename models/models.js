@@ -511,7 +511,7 @@ const VocationalAssessmentSchema = new mongoose.Schema(
         },
         reason: {
           type: String,
-        }
+        },
       },
     ],
   },
