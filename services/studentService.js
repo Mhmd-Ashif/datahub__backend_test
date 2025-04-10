@@ -40,6 +40,7 @@ async function createStudent(studentData) {
   const newStudent = new Student({
     ...studentData,
     password: encryptedPassword,
+    archive: "false",
   });
 
   return await newStudent.save();
