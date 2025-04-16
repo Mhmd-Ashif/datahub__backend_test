@@ -81,16 +81,16 @@ app.get("/api/frontend", (req, res) => {
 
 app.use("/api/students", studentRoutes);
 
-cron.schedule("*/7 * * * *", async () => {
-  try {
-    const response = await axios.get(
-      "https://vrukshstore-tcsz.onrender.com/api/cron"
-    ); // Replace with actual Server 1 URL
-    console.log(`Vruksh store Health Check: ${response.status}`);
-  } catch (error) {
-    console.error(`Error pinging Vruksh store: ${error.message}`);
-  }
-});
+// cron.schedule("*/7 * * * *", async () => {
+//   try {
+//     const response = await axios.get(
+//       "https://vrukshstore-tcsz.onrender.com/api/cron"
+//     ); // Replace with actual Server 1 URL
+//     console.log(`Vruksh store Health Check: ${response.status}`);
+//   } catch (error) {
+//     console.error(`Error pinging Vruksh store: ${error.message}`);
+//   }
+// });
 
 app.get("/load", async (req, res) => {
   try {
