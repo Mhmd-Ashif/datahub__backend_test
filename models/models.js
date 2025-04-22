@@ -52,11 +52,11 @@ const StudentSchema = new mongoose.Schema(
     name: { type: String, required: true },
     registerNo: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-    level: { type: String, required: true },
+    level: { type: String },
     phone: { type: Number, required: true, maxLength: 10 },
     gender: {
       type: String,
-      enum: ["male", "female"],
+      enum: ["Male", "Female"],
       required: true,
     },
     profilePic: {

@@ -16,6 +16,8 @@ const studentService = require("./services/studentService.js");
 const teachingLearningMaterialRoutes = require("./routes/teachingLearningMaterialRoutes");
 const workSpaceRoutes = require("./routes/workSpaceRoute.js");
 const staffMeetingRoutes = require("./routes/staffMeetingRoutes");
+const admissionRoutes = require("./admin/routes/admissionRoutes.js");
+const admissionFormRoutes = require("./admin/routes/formFields.js");
 const basicDetails = require("./data/basicDetails.js");
 const {
   Question,
@@ -149,6 +151,9 @@ app.use("/api/pin", pinnedStudentRoutes);
 app.use("/api/history", historyRoutes);
 
 app.use("/api/dbassessments/db", dashboardsRoutes);
+
+app.use("/api/admissions", admissionRoutes);
+app.use("/api/admission-form", admissionFormRoutes);
 
 // const syncModels = async () => {
 //   console.log("Synchronizing models with the database...");
@@ -506,6 +511,296 @@ connectDB();
 //     console.log("Access field populated for all staff with empty access.");
 //   } catch (error) {
 //     console.error("Error updating access field:", error);
+//   }
+// });
+
+// const AdminFormField = require("./admin/models/adminFormField");
+// const ParentsFormField = require("./admin/models/parentsFormField");
+
+// const adminFields = [
+//   // Identification Documents
+//   {
+//     title: "Identification Documents",
+//     questionType: "text",
+//     question: "Aadhaar No",
+//     questionNo: 1,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Identification Documents",
+//     questionType: "text",
+//     question: "Ration Card No",
+//     questionNo: 2,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Identification Documents",
+//     questionType: "text",
+//     question: "TNCMHIS No",
+//     questionNo: 3,
+//     isRequired: true,
+//   },
+
+//   // Disability Information
+//   {
+//     title: "Disability Information",
+//     questionType: "text",
+//     question: "Permanent Disability Book No",
+//     questionNo: 4,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Disability Information",
+//     questionType: "text",
+//     question: "Type of Disability",
+//     questionNo: 5,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Disability Information",
+//     questionType: "text",
+//     question: "Percentage of Disability",
+//     questionNo: 6,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Disability Information",
+//     questionType: "text",
+//     question: "Disability Reg No For Grants",
+//     questionNo: 7,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Disability Information",
+//     questionType: "text",
+//     question: "UDID No",
+//     questionNo: 8,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Disability Information",
+//     questionType: "date",
+//     question: "UDID Validity Till",
+//     questionNo: 9,
+//     isRequired: true,
+//   },
+
+//   // Bank Details
+//   {
+//     title: "Bank Details",
+//     questionType: "text",
+//     question: "Bank Passbook No",
+//     questionNo: 10,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Bank Details",
+//     questionType: "text",
+//     question: "Bank",
+//     questionNo: 11,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Bank Details",
+//     questionType: "text",
+//     question: "Branch",
+//     questionNo: 12,
+//     isRequired: true,
+//   },
+// ];
+
+// // Parent form fields grouped by category
+// const parentFields = [
+//   // Student Basic Information
+//   {
+//     title: "Student Information",
+//     questionType: "text",
+//     question: "Full Name",
+//     questionNo: 1,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Student Information",
+//     questionType: "date",
+//     question: "Date of Birth",
+//     questionNo: 2,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Student Information",
+//     questionType: "select",
+//     question: "Sex",
+//     questionNo: 3,
+//     options: ["Male", "Female", "Other"],
+//     isRequired: true,
+//   },
+//   {
+//     title: "Student Information",
+//     questionType: "select",
+//     question: "Blood Group",
+//     questionNo: 4,
+//     options: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"],
+//     isRequired: false,
+//   },
+//   {
+//     title: "Student Information",
+//     questionType: "text",
+//     question: "Mother Tongue",
+//     questionNo: 5,
+//     isRequired: false,
+//   },
+//   {
+//     title: "Student Information",
+//     questionType: "select",
+//     question: "Caste",
+//     questionNo: 6,
+//     options: ["SC", "ST", "OBC", "MBC", "General", "Other"],
+//     isRequired: true,
+//   },
+//   {
+//     title: "Student Information",
+//     questionType: "text",
+//     question: "Other Caste (if selected)",
+//     questionNo: 7,
+//     isRequired: false,
+//     showIf: { question: "Caste", answer: "Other" },
+//   },
+
+//   // Parent Information
+//   {
+//     title: "Parent Information",
+//     questionType: "text",
+//     question: "Father's Name",
+//     questionNo: 8,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Parent Information",
+//     questionType: "text",
+//     question: "Father's Occupation",
+//     questionNo: 9,
+//     isRequired: false,
+//   },
+//   {
+//     title: "Parent Information",
+//     questionType: "phone",
+//     question: "Father's Phone",
+//     questionNo: 10,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Parent Information",
+//     questionType: "text",
+//     question: "Mother's Name",
+//     questionNo: 11,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Parent Information",
+//     questionType: "text",
+//     question: "Mother's Occupation",
+//     questionNo: 12,
+//     isRequired: false,
+//   },
+//   {
+//     title: "Parent Information",
+//     questionType: "phone",
+//     question: "Mother's Phone",
+//     questionNo: 13,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Parent Information",
+//     questionType: "select",
+//     question: "WhatsApp Number Preference",
+//     questionNo: 14,
+//     options: ["Father's Number", "Mother's Number", "Both Numbers"],
+//     isRequired: true,
+//   },
+
+//   // Contact Information
+//   {
+//     title: "Contact Information",
+//     questionType: "email",
+//     question: "Email",
+//     questionNo: 15,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Contact Information",
+//     questionType: "textarea",
+//     question: "Address",
+//     questionNo: 16,
+//     isRequired: true,
+//   },
+//   {
+//     title: "Contact Information",
+//     questionType: "phone",
+//     question: "Emergency Contact Number",
+//     questionNo: 17,
+//     isRequired: true,
+//   },
+
+//   // Family Information
+//   {
+//     title: "Family Information",
+//     questionType: "dynamic",
+//     question: "Siblings",
+//     questionNo: 18,
+//     isRequired: false,
+//   },
+
+//   // Medical & Education
+//   {
+//     title: "Medical & Education",
+//     questionType: "textarea",
+//     question: "Medicines In Use",
+//     questionNo: 19,
+//     isRequired: false,
+//   },
+//   {
+//     title: "Medical & Education",
+//     questionType: "textarea",
+//     question: "Previous Schools",
+//     questionNo: 20,
+//     isRequired: false,
+//   },
+//   {
+//     title: "Medical & Education",
+//     questionType: "textarea",
+//     question: "Special Talents",
+//     questionNo: 21,
+//     isRequired: false,
+//   },
+// ];
+
+// mongoose.connection.once("open", async () => {
+//   console.log("Connected to MongoDB");
+
+//   try {
+//     // Clear existing collections (optional - only for development)
+//     // await AdminFormField.deleteMany({});
+//     // await ParentsFormField.deleteMany({});
+
+//     const adminCount = await AdminFormField.countDocuments();
+//     if (adminCount === 0) {
+//       console.log("Seeding admin form fields...");
+//       await AdminFormField.insertMany(adminFields);
+//       console.log(`${adminFields.length} admin fields seeded`);
+//     }
+
+//     const parentCount = await ParentsFormField.countDocuments();
+//     if (parentCount === 0) {
+//       console.log("Seeding parent form fields...");
+//       await ParentsFormField.insertMany(parentFields);
+//       console.log(`${parentFields.length} parent fields seeded`);
+//     }
+
+//     console.log("Database seeding completed");
+//   } catch (err) {
+//     console.error("Seeding error:", err);
+//   } finally {
+//     // mongoose.connection.close();
 //   }
 // });
 
