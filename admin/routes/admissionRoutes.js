@@ -113,7 +113,7 @@ router.post("/create", async (req, res) => {
     console.log("Admin Answers:", adminAnswers);
 
     // Step 3: Create and save the admission form
-    const admission = new AdmissionForm({ adminAnswers });
+    const admission = new AdmissionForm({ adminAnswers, siblings: [] });
     await admission.save();
 
     res.status(201).json(admission);
@@ -184,7 +184,7 @@ router.put("/submit-admin/:id", async (req, res) => {
 // saving parents answers
 router.post("/save-progress/:id", async (req, res) => {
   try {
-    const { answers, photoUrl } = req.body;
+    const { answers, photoUrl, siblings } = req.body;
 
     // Validate answers against existing questions
     const questionIds = answers.map((a) => a.questionId);
@@ -201,7 +201,12 @@ router.post("/save-progress/:id", async (req, res) => {
 
     const form = await AdmissionForm.findByIdAndUpdate(
       req.params.id,
-      { parentsAnswers: answers, status: "parents completed", photoUrl },
+      {
+        parentsAnswers: answers,
+        status: "parents completed",
+        photoUrl,
+        siblings,
+      },
       { new: true }
     );
 
@@ -283,6 +288,7 @@ router.put("/update-fields/:id", async (req, res) => {
       adminAnswersUpdated = [],
       parentsAnswersUpdated = [],
       updatedPhotoUrl,
+      siblings = [],
     } = req.body;
 
     const form = await AdmissionForm.findById(req.params.id);
@@ -335,6 +341,15 @@ router.put("/update-fields/:id", async (req, res) => {
     // ✅ Update photo URL if provided
     if (updatedPhotoUrl) {
       form.photoUrl = updatedPhotoUrl;
+    }
+
+    // ✅ Update siblings if provided
+    if (siblings.length > 0) {
+      form.siblings = siblings.map((sibling) => ({
+        name: sibling.name,
+        age: sibling.age,
+        relation: sibling.relation,
+      }));
     }
 
     await form.save();

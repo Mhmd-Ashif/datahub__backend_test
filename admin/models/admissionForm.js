@@ -54,6 +54,21 @@ const AdmissionSchema = new mongoose.Schema(
       },
     ],
     photoUrl: String,
+    siblings: [
+      {
+        name: String,
+        age: String,
+        relation: {
+          type: String,
+          enum: [
+            "Younger Brother",
+            "Younger Sister",
+            "Elder Brother",
+            "Elder Sister",
+          ],
+        },
+      },
+    ],
   },
   { timestamps: true }
 );
