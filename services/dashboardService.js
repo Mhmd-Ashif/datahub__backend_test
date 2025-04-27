@@ -27,8 +27,11 @@ exports.fetchAssessments = async (modelName, staffId) => {
     if (!validModels.includes(modelName)) {
       throw new Error("Invalid model name");
     }
-
+    console.log("hi");
+    console.log(modelName);
     const Model = mongoose.model(modelName);
+    console.log(Model);
+    console.log("hi2");
     return await Model.find({ staffReference: staffId })
       .sort({
         updatedAt: -1,

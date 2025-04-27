@@ -39,6 +39,7 @@ const historyRoutes = require("./routes/history.js");
 const dashboardsRoutes = require("./routes/dashboardRoutes.js");
 const cron = require("node-cron");
 const axios = require("axios");
+const studentOverviewController = require("./controllers/overviewController.js");
 
 dotenv.config();
 
@@ -82,6 +83,11 @@ app.get("/api/frontend", (req, res) => {
 });
 
 app.use("/api/students", studentRoutes);
+
+app.use(
+  "/api/overview/:studentId",
+  studentOverviewController.getStudentOverview
+);
 
 // cron.schedule("*/7 * * * *", async () => {
 //   try {

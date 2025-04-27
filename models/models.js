@@ -1076,7 +1076,7 @@ const Question = mongoose.model("Question", QuestionSchema);
 
 const Activity = mongoose.model("Activity", activitySchema);
 
-const WorkSpace = mongoose.model("WorkSpaces", WorkSpaceSchema);
+const WorkSpace = mongoose.model("WorkSpace", WorkSpaceSchema);
 
 const History = mongoose.model("History", historySchema);
 

@@ -3,6 +3,7 @@ const assessmentService = require("../services/dashboardService");
 exports.getAssessmentsByModel = async (req, res) => {
   try {
     const { model, staffId } = req.params;
+    console.log(model);
     if (!model || !staffId) {
       return res
         .status(400)
