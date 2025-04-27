@@ -490,6 +490,150 @@ connectDB();
 //   }
 // });
 
+// function capitalizeFirstLetterOfAnswer(answer) {
+//   if (typeof answer !== "string" || answer.trim() === "") return answer;
+//   return answer.charAt(0).toUpperCase() + answer.slice(1);
+// }
+
+// // Function to update all assessments and capitalize answers
+// async function updateAssessmentAnswers() {
+//   try {
+//     console.log("Connected to MongoDB");
+
+//     // List all assessment models
+//     const assessments = [
+//       PrimaryAssessment,
+//       SelfHelpSkillAssessment,
+//       SecondaryAssessment,
+//       VocationalAssessment,
+//       PhysioTherapyAssessment,
+//       CustomAssessment,
+//     ];
+
+//     // Loop through each assessment type
+//     for (const assessmentModel of assessments) {
+//       const assessments = await assessmentModel.find();
+
+//       // Loop through each assessment in the collection
+//       for (const assessment of assessments) {
+//         // Loop through answers array and capitalize each answer's first letter
+//         if (Array.isArray(assessment.answers)) {
+//           assessment.answers = assessment.answers.map((answerObj) => {
+//             if (answerObj.answer) {
+//               answerObj.answer = capitalizeFirstLetterOfAnswer(
+//                 answerObj.answer
+//               );
+//             }
+//             return answerObj;
+//           });
+//         }
+
+//         // Save the updated assessment
+//         await assessment.save();
+//       }
+//     }
+
+//     console.log("Assessment answers updated successfully!");
+//   } catch (err) {
+//     console.error("Error updating answers:", err);
+//   }
+// }
+
+// // The function to run after the connection is established
+// mongoose.connection.once("open", async () => {
+//   await updateAssessmentAnswers();
+// });
+
+// Function to capitalize the first letter of each option
+// function capitalizeOption(option) {
+//   if (typeof option !== "string" || option.trim() === "") return option;
+//   return option.charAt(0).toUpperCase() + option.slice(1);
+// }
+// function capitalizeWords(str) {
+//   return str.replace(/\b\w/g, (char) => char.toUpperCase());
+// }
+
+// // When MongoDB connection is open
+// mongoose.connection.once("open", async () => {
+//   console.log("MongoDB connected! Capitalizing student names...");
+
+//   try {
+//     // Find all students
+//     const students = await Student.find();
+
+//     // Update each student
+//     for (const student of students) {
+//       const capitalizedName = capitalizeWords(student.name.toLowerCase());
+
+//       // Only update if different
+//       if (student.name !== capitalizedName) {
+//         student.name = capitalizedName;
+//         await student.save();
+//         console.log(`Updated student: ${student._id} -> ${student.name}`);
+//       }
+//     }
+
+//     console.log("All student names capitalized.");
+//   } catch (err) {
+//     console.error("Error updating student names:", err);
+//   }
+// });
+
+// // The function to run after the connection is established
+// mongoose.connection.once("open", async () => {
+//   try {
+//     console.log("Connected to MongoDB");
+
+//     // Update all questions
+//     const questions = await Question.find();
+//     for (const question of questions) {
+//       // If the question type is 'multiple-choice', capitalize all options
+//       if (
+//         question.type === "multiple-choice" &&
+//         Array.isArray(question.options)
+//       ) {
+//         question.options = question.options.map((option) =>
+//           capitalizeOption(option)
+//         );
+//       }
+
+//       await question.save(); // Save the updated question
+//     }
+
+//     console.log("Questions updated successfully!");
+//   } catch (err) {
+//     console.error("Error updating questions:", err);
+//   }
+// });
+
+// Function to capitalize only the first letter of the sentence
+// function capitalizeFirstLetterOfSentence(sentence) {
+//   if (typeof sentence !== "string" || sentence.trim() === "") return sentence;
+
+//   // Capitalize only the first letter of the sentence, leave the rest as is
+//   return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+// }
+
+// // The function to run after the connection is established
+// mongoose.connection.once("open", async () => {
+//   try {
+//     console.log("Connected to MongoDB");
+
+//     // Update all question fields
+//     const questions = await Question.find();
+//     for (const question of questions) {
+//       question.question = capitalizeFirstLetterOfSentence(question.question);
+//       await question.save(); // Save the updated question
+//     }
+
+//     console.log("Questions updated successfully!");
+//   } catch (err) {
+//     console.error("Error updating questions:", err);
+//   }
+// });
+
+// Function to update name to capitalize each word
+
 // mongoose.connection.on("open", async () => {
 //   try {
 //     const defaultAccess = [

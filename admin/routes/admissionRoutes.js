@@ -260,7 +260,7 @@ router.post("/final-submit/:id", async (req, res) => {
     const response = await createStudent({
       name,
       phone,
-      gender,
+      gender: gender.toLowerCase(),
       password: phone,
       registerNo: nextRegisterNo,
     });
