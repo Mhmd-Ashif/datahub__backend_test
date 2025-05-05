@@ -40,6 +40,9 @@ const dashboardsRoutes = require("./routes/dashboardRoutes.js");
 const cron = require("node-cron");
 const axios = require("axios");
 const studentOverviewController = require("./controllers/overviewController.js");
+const staffLeaveRoutes = require("./admin/routes/staffLeave.routes.js");
+const studentLeaveRoutes = require("./admin/routes/studentLeave.routes.js");
+const messageRoutes = require("./admin/routes/message.routes.js");
 
 dotenv.config();
 
@@ -160,6 +163,9 @@ app.use("/api/dbassessments/db", dashboardsRoutes);
 
 app.use("/api/admissions", admissionRoutes);
 app.use("/api/admission-form", admissionFormRoutes);
+app.use("/api/staff-leave", staffLeaveRoutes);
+app.use("/api/student-leave", studentLeaveRoutes);
+app.use("/api/messages", messageRoutes);
 
 // const syncModels = async () => {
 //   console.log("Synchronizing models with the database...");
@@ -486,9 +492,9 @@ connectDB();
 
 // mongoose.connection.on("open", async () => {
 //   try {
-//     await Question.updateMany(
-//       { version: { $exists: false } }, // Match documents that have the "archieved" field
-//       { $set: { version: 1 } } // Remove the "archieved" field
+//     await Student.updateMany(
+//       { messages: { $exists: false } }, // Match documents that have the "archieved" field
+//       { $set: { messages: [] } } // Remove the "archieved" field
 //     );
 //     console.log("Archieved field removed from all documents");
 //   } catch (error) {

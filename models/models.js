@@ -47,6 +47,17 @@ const historySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+const messageSchema = new mongoose.Schema({
+  fromRole: {
+    type: String,
+    enum: ["staff", "student", "admin"],
+    required: true,
+  },
+  fromId: { type: mongoose.Schema.Types.ObjectId, ref: "Staff" },
+  msg: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+});
+
 const StudentSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
@@ -130,6 +141,7 @@ const StudentSchema = new mongoose.Schema(
       },
     ],
     archive: { type: Boolean },
+    messages: [messageSchema],
   },
   { timestamps: true }
 );
