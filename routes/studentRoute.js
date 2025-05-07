@@ -15,6 +15,7 @@ router.put("/fee/:id", studentController.updateFee);
 router.put("/update/:id", studentController.updateStudents);
 // delete student
 router.delete("/:id", studentController.delStudent);
+router.delete("/del/:id", studentController.delPermanentStudent);
 // users side
 router.post("/login", studentController.loginStudent);
 router.put("/forget-password", studentController.forgetPassword);

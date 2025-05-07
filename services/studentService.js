@@ -149,6 +149,18 @@ async function studentDelete(id) {
   );
 }
 
+// del permanent
+async function studentPermanentStudent(id) {
+  const student = await Student.findById(id);
+
+  if (!student) {
+    throw new Error("Student not found");
+  }
+
+  // Toggle the archive field
+  return await Student.findByIdAndDelete(id);
+}
+
 // // Function to fetch all assessments of a student
 // const getAllAssessments = async (studentId) => {
 //   try {
@@ -456,4 +468,5 @@ module.exports = {
   createGrowthAndDevelopment,
   updateGrowthAndDevelopment,
   deleteGrowthAndDevelopment,
+  studentPermanentStudent,
 };

@@ -679,6 +679,7 @@ const HomeProgramSchema = new mongoose.Schema(
     },
     exercises: [
       {
+        questionNo: { type: Number, default: 0 },
         name: { type: String, required: true },
         references: [
           {
@@ -885,6 +886,16 @@ const WorkSpaceSchema = new mongoose.Schema(
     },
     space: {
       type: String,
+    },
+    staffReference: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      refPath: "staffType",
+    },
+    staffType: {
+      type: String,
+      required: true,
+      enum: ["Staff", "Admin"],
     },
   },
   { timestamps: true }

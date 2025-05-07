@@ -46,6 +46,7 @@ async function updateHomeProgram(req, res) {
     let updatedProgram;
     if (updatedExercises && !editing) {
       console.log("control reacher");
+      console.log(updatedExercises);
       updatedProgram = await homeProgramService.updateHomeProgram(
         id,
         updatedExercises

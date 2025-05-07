@@ -1,6 +1,7 @@
 const { HomeProgram } = require("../models/models");
 
 async function createHomeProgram(data) {
+  console.log("this is data");
   console.log(data);
   const homeProgram = new HomeProgram(data);
   return await homeProgram.save();
@@ -15,7 +16,10 @@ async function getSpecificProgram(id) {
 }
 
 async function getHomeProgramsByStudent(studentId) {
-  return await HomeProgram.find({ studentReference: studentId });
+  const data = await HomeProgram.find({ studentReference: studentId }).populate(
+    "staffReference studentReference"
+  );
+  return data;
 }
 
 async function updateHomeProgram(id, data) {

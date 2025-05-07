@@ -118,6 +118,18 @@ exports.delStudent = async (req, res) => {
   }
 };
 
+exports.delPermanentStudent = async (req, res) => {
+  const id = req.params.id;
+  try {
+    await studentService.studentPermanentStudent(id);
+    res.status(200).json({
+      message: "student deleted successfully",
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 exports.getAllAssessments = async (req, res) => {
   console.log(req.params.id);
   const id = req.params.id;

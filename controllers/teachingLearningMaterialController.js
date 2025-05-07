@@ -136,6 +136,23 @@ const deleteMaterial = asyncHandler(async (req, res) => {
   });
 });
 
+// Delete a material entry
+const deleteMaterialPermanent = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  const material = await TeachingLearningMaterial.findById(id);
+  if (!material) {
+    return res.status(404).json({ message: "Material not found" });
+  }
+
+  const delMaterial = await TeachingLearningMaterial.findByIdAndDelete(id);
+
+  res.status(200).json({
+    message: "Material Deleted Successfully",
+    data: delMaterial,
+  });
+});
+
 // Add a new inspection to a specific material
 const _addInspection = asyncHandler(async (req, res) => {
   const { id } = req.params;
@@ -168,4 +185,5 @@ module.exports = {
   _addInspection,
   _updateInspection,
   _deleteInspection,
+  deleteMaterialPermanent,
 };

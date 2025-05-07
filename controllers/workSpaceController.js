@@ -3,11 +3,13 @@ const workspaceService = require("../services/workSpaceService");
 // Create Workspace
 exports.createWorkspace = async (req, res) => {
   try {
-    const { studentID, branch, space } = req.body;
+    const { studentID, branch, space, staffReference, staffType } = req.body;
     const workspace = await workspaceService.createWorkspace({
       studentID,
       branch,
       space,
+      staffReference,
+      staffType,
     });
     res.status(201).json(workspace);
   } catch (error) {

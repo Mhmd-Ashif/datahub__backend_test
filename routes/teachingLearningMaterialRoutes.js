@@ -28,6 +28,10 @@ router.get("/", teachingLearningMaterialController.getAllMaterials);
 router.post("/", teachingLearningMaterialController.createMaterial);
 router.put("/:id", teachingLearningMaterialController.updateMaterial);
 router.delete("/:id", teachingLearningMaterialController.deleteMaterial);
+router.delete(
+  "/del/:id",
+  teachingLearningMaterialController.deleteMaterialPermanent
+);
 
 router.post(
   "/inspection/:id",
