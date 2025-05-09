@@ -43,6 +43,7 @@ const studentOverviewController = require("./controllers/overviewController.js")
 const staffLeaveRoutes = require("./admin/routes/staffLeave.routes.js");
 const studentLeaveRoutes = require("./admin/routes/studentLeave.routes.js");
 const messageRoutes = require("./admin/routes/message.routes.js");
+const announcementRoutes = require("./admin/routes/announcement.routes.js");
 
 dotenv.config();
 
@@ -166,6 +167,7 @@ app.use("/api/admission-form", admissionFormRoutes);
 app.use("/api/staff-leave", staffLeaveRoutes);
 app.use("/api/student-leave", studentLeaveRoutes);
 app.use("/api/messages", messageRoutes);
+app.use("/api/announcements", announcementRoutes);
 
 // const syncModels = async () => {
 //   console.log("Synchronizing models with the database...");
