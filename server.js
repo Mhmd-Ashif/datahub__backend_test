@@ -44,6 +44,8 @@ const staffLeaveRoutes = require("./admin/routes/staffLeave.routes.js");
 const studentLeaveRoutes = require("./admin/routes/studentLeave.routes.js");
 const messageRoutes = require("./admin/routes/message.routes.js");
 const announcementRoutes = require("./admin/routes/announcement.routes.js");
+const StaffDetailsQuestion = require("./admin/models/staffDetailsQuestion.js");
+const staffDetailsRoutes = require("./admin/routes/staffDetails.routes.js");
 
 dotenv.config();
 
@@ -168,6 +170,47 @@ app.use("/api/staff-leave", staffLeaveRoutes);
 app.use("/api/student-leave", studentLeaveRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/announcements", announcementRoutes);
+app.use("/api/staff-details", staffDetailsRoutes);
+
+const defaultQuestions = [
+  "STAFF NO.",
+  "STAFF NAME",
+  "DOB",
+  "EDUCATIONAL QUALIFICATION",
+  "DATE OF JOINING",
+  "ADDRESS",
+  "MOBILE NO",
+  "E-MAIL ID",
+  "DESIGNATION",
+  "BLOOD GROUP",
+  "CASTE",
+  "AADHAAR NO",
+  "RCI NO",
+  "Bank Passbook No",
+  "Bank",
+  "Branch",
+  "Ration card no.",
+  "If DIFFERENT ABLED PERSON",
+  "TYPE OF DISABILITY",
+  "Permanent Disability Book No. ( Alpha & Numaric )",
+  "% of Disability",
+  "Disability Registration no for receiving grants",
+  "UDID No",
+  "UDID Validity till",
+  "TNCMHIS No",
+];
+
+// mongoose.connection.once("open", async () => {
+//   const count = await StaffDetailsQuestion.countDocuments();
+//   if (count === 0) {
+//     const insert = defaultQuestions.map((q) => ({
+//       question: q,
+//       type: "text", // default type
+//     }));
+//     await StaffDetailsQuestion.insertMany(insert);
+//     console.log("Default staff detail questions loaded.");
+//   }
+// });
 
 // const syncModels = async () => {
 //   console.log("Synchronizing models with the database...");

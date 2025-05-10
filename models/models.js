@@ -246,6 +246,10 @@ const StaffSchema = new mongoose.Schema(
         { view: "growthAndDevelopment", canView: false, canEdit: false },
       ],
     },
+    details: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "StaffDetails",
+    },
   },
   { timestamps: true }
 );
