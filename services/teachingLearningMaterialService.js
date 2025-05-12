@@ -1,4 +1,5 @@
 const { TeachingLearningMaterial } = require("../models/models");
+const mongoose = require("mongoose");
 
 // Create a new Teaching Learning Material
 const createTeachingLearningMaterial = async (data) => {
@@ -95,13 +96,60 @@ const deleteInspection = async (materialId, inspectionId) => {
     }
 
     material.inspections = material.inspections.filter(
-      (inspection) => inspection._id.toString() !== inspectionId
+      (inspection) => inspection.userName != inspectionId
     );
 
     return await material.save();
   } catch (error) {
     throw new Error("Error deleting inspection: " + error.message);
   }
+};
+
+const updateInspectionService = async ({
+  id,
+  type,
+  text,
+  date,
+  userId,
+  staffType,
+}) => {
+  console.log("control reaches service layer");
+
+  const materialId = new mongoose.Types.ObjectId(id);
+
+  // Step 1: Find the parent document that contains the material
+  const doc = await TeachingLearningMaterial.findOne({
+    "materials._id": materialId,
+  });
+
+  if (!doc) return null;
+
+  // Step 2: Find the material index
+  const material = doc.materials.id(materialId);
+  if (!material) return null;
+
+  // Step 3: Update the correct inspection field
+  if (type === "inspection1") {
+    material.inspection1 = {
+      text,
+      date: new Date(date),
+      staffReference: userId,
+      staffType,
+    };
+  } else if (type === "inspection2") {
+    material.inspection2 = {
+      text,
+      date: new Date(date),
+      staffReference: userId,
+      staffType,
+    };
+  } else {
+    throw new Error("Invalid inspection type");
+  }
+
+  // Step 4: Save the entire document
+  const updatedDoc = await doc.save();
+  return updatedDoc;
 };
 
 module.exports = {
@@ -113,4 +161,5 @@ module.exports = {
   addInspection,
   deleteInspection,
   updateInspection,
+  updateInspectionService,
 };

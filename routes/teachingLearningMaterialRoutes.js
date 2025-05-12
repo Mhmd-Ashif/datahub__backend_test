@@ -46,4 +46,11 @@ router.delete(
   teachingLearningMaterialController._deleteInspection
 );
 
+router.put(
+  "/update/induvidual/material/inspection",
+  teachingLearningMaterialController.updateInduvidualInspection
+);
+
+// adding induvidual inspections
+
 module.exports = router;
