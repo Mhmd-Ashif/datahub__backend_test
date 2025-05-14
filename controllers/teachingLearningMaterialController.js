@@ -77,6 +77,7 @@ const {
   addInspection,
   updateInspection,
   deleteInspection,
+  updateInspectionService,
 } = require("../services/teachingLearningMaterialService");
 
 // Get all materials
@@ -90,10 +91,11 @@ const getAllMaterials = asyncHandler(async (req, res) => {
 
 // Create a new material entry with multiple materials
 const createMaterial = asyncHandler(async (req, res) => {
-  const { userName, userId, materials } = req.body;
+  const { userName, userId, title, materials } = req.body;
   const materialEntry = await TeachingLearningMaterial.create({
     userName,
     userId,
+    title,
     materials,
   });
   res.status(201).json({ data: materialEntry });
@@ -102,10 +104,10 @@ const createMaterial = asyncHandler(async (req, res) => {
 // Update a material entry (add, edit, or delete materials in the array)
 const updateMaterial = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { materials } = req.body;
+  const { title, materials } = req.body;
   const materialEntry = await TeachingLearningMaterial.findByIdAndUpdate(
     id,
-    { materials },
+    { title, materials },
     { new: true }
   );
   res.status(200).json({ data: materialEntry });
@@ -177,6 +179,36 @@ const _deleteInspection = asyncHandler(async (req, res) => {
     .json({ message: "Inspection deleted successfully", data: material });
 });
 
+const updateInduvidualInspection = async (req, res) => {
+  try {
+    console.log('control reaches controller')
+    console.log(req.body)
+    const { id, type, text, date, userId, staffType } = req.body;
+
+    if (!["inspection1", "inspection2"].includes(type)) {
+      return res.status(400).json({ message: "Invalid inspection type" });
+    }
+
+    const updatedDoc = await updateInspectionService({
+      id,
+      type,
+      text,
+      date,
+      userId,
+      staffType,
+    });
+
+    if (!updatedDoc) {
+      return res.status(404).json({ message: "Material not found" });
+    }
+
+    res.status(200).json({ message: "Inspection updated", data: updatedDoc });
+  } catch (error) {
+    console.error("Update error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 module.exports = {
   getAllMaterials,
   createMaterial,
@@ -186,4 +218,5 @@ module.exports = {
   _updateInspection,
   _deleteInspection,
   deleteMaterialPermanent,
+  updateInduvidualInspection,
 };

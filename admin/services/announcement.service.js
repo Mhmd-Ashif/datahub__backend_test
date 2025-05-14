@@ -1,11 +1,11 @@
-import Announcement from "../models/announcement.js";
+const Announcement = require("../models/announcement");
 
-export const createAnnouncement = async (announcementData) => {
+const createAnnouncement = async (announcementData) => {
   const announcement = new Announcement(announcementData);
   return await announcement.save();
 };
 
-export const getAnnouncements = async (userId, userType) => {
+const getAnnouncements = async (userId, userType) => {
   return await Announcement.find({
     $and: [
       { startDate: { $lte: new Date() } },
@@ -20,11 +20,11 @@ export const getAnnouncements = async (userId, userType) => {
   }).sort({ createdAt: -1 }); // Sort by newest first
 };
 
-export const getAllAnnouncementsForAdmin = async () => {
+const getAllAnnouncementsForAdmin = async () => {
   return await Announcement.find().sort({ createdAt: -1 });
 };
 
-export const markAsSeen = async (announcementId, userId) => {
+const markAsSeen = async (announcementId, userId) => {
   return await Announcement.findByIdAndUpdate(
     announcementId,
     { $addToSet: { seenBy: userId } },
@@ -32,6 +32,14 @@ export const markAsSeen = async (announcementId, userId) => {
   );
 };
 
-export const deleteAnnouncement = async (announcementId) => {
+const deleteAnnouncement = async (announcementId) => {
   return await Announcement.findByIdAndDelete(announcementId);
+};
+
+module.exports = {
+  createAnnouncement,
+  getAnnouncements,
+  getAllAnnouncementsForAdmin,
+  markAsSeen,
+  deleteAnnouncement,
 };

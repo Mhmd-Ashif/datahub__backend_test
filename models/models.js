@@ -959,6 +959,42 @@ const materialItemSchema = new mongoose.Schema({
     required: true,
     default: Date.now,
   },
+  inspection1: {
+    text: {
+      type: String,
+    },
+    date: {
+      type: Date,
+    },
+    staffReference: {
+      type: mongoose.Schema.Types.ObjectId,
+      refPath: "staffType",
+    },
+    staffType: {
+      type: String,
+      enum: ["Staff", "Admin"],
+    },
+  },
+  inspection2: {
+    text: {
+      type: String,
+    },
+    date: {
+      type: Date,
+    },
+    staffReference: {
+      type: mongoose.Schema.Types.ObjectId,
+      refPath: "staffType",
+    },
+    staffType: {
+      type: String,
+      enum: ["Staff", "Admin"],
+    },
+  },
+  archieved: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const teachingLearningMaterialSchema = new mongoose.Schema(
@@ -972,6 +1008,10 @@ const teachingLearningMaterialSchema = new mongoose.Schema(
       ref: "Staff", // Assuming 'Staff' is the model name for the staff collection
       required: true,
     },
+    title: {
+      type: String,
+      required: true,
+    },
     materials: [materialItemSchema], // Array of materials
     archieved: {
       type: Boolean,
@@ -983,9 +1023,9 @@ const teachingLearningMaterialSchema = new mongoose.Schema(
           type: Date,
           required: true,
         },
-        remarks: {
-          type: String,
-        },
+        // remarks: {
+        //   type: String,
+        // },
         userName: {
           type: String,
           required: true,
