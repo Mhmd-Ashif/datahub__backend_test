@@ -46,6 +46,7 @@ const messageRoutes = require("./admin/routes/message.routes.js");
 const announcementRoutes = require("./admin/routes/announcement.routes.js");
 const StaffDetailsQuestion = require("./admin/models/staffDetailsQuestion.js");
 const staffDetailsRoutes = require("./admin/routes/staffDetails.routes.js");
+const donationRoutes = require("./admin/routes/donation.routes.js");
 
 dotenv.config();
 
@@ -171,6 +172,7 @@ app.use("/api/student-leave", studentLeaveRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/announcements", announcementRoutes);
 app.use("/api/staff-details", staffDetailsRoutes);
+app.use("/api/donations", donationRoutes);
 
 const defaultQuestions = [
   "STAFF NO.",
