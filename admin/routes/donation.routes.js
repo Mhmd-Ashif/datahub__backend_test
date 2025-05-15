@@ -14,18 +14,22 @@ const getFinancialYear = () => {
 };
 
 router.post("/", async (req, res) => {
+  console.log("Received donation data:", req.body);
   try {
     const financialYear = getFinancialYear();
 
     // Find the latest donation to get the last receipt number
     const lastDonation = await Donation.findOne({}).sort({ createdAt: -1 });
 
+    console.log("Last donation found:", lastDonation);
+
     let newReceiptNo;
 
-    if (!lastDonation || !lastDonation.receiptNo) {
+    if (!lastDonation || !lastDonation.receiptNumber) {
+      console.log("No previous donations found, starting new receipt number.");
       newReceiptNo = `0001 / ${financialYear}`;
     } else {
-      const lastReceipt = lastDonation.receiptNo;
+      const lastReceipt = lastDonation.receiptNumber;
       const [numberPart] = lastReceipt.split(" / ");
       const newNumber = String(parseInt(numberPart) + 1).padStart(4, "0");
       newReceiptNo = `${newNumber} / ${financialYear}`;
@@ -35,6 +39,8 @@ router.post("/", async (req, res) => {
       ...req.body,
       receiptNumber: newReceiptNo,
     });
+
+    console.log("New donation object:", donation);
 
     await donation.save();
     res.status(201).json(donation);

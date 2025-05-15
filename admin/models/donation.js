@@ -15,7 +15,7 @@ const donationSchema = new mongoose.Schema(
     amount: { type: Number, required: true },
     paymentMode: {
       type: String,
-      enum: ["Cash", "Net Banking", "Cheque", "IMPS"],
+      enum: ["Cash", "Net Banking", "Cheque"],
       required: true,
     },
     transactionReference: { type: String },
