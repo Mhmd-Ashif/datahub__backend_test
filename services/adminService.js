@@ -4,8 +4,14 @@ const bcrypt = require("bcrypt");
 async function createAdmin(data) {
   const salt = await bcrypt.genSalt(5);
   data.password = await bcrypt.hash(data.password, salt);
-  const admin = new Admin(data);
-  return await admin.save();
+  data["pinnedStudents"] = [];
+  console.log(data);
+  try {
+    const admin = new Admin(data);
+    return await admin.save();
+  } catch (err) {
+    console.log(err);
+  }
 }
 
 async function createStaff(data) {

@@ -48,6 +48,7 @@ const StaffDetailsQuestion = require("./admin/models/staffDetailsQuestion.js");
 const staffDetailsRoutes = require("./admin/routes/staffDetails.routes.js");
 const materialRoute = require("./routes/materialRoute.js");
 const materialRequest = require("./routes/materialRequest.js");
+const donationRoutes = require("./admin/routes/donation.routes.js");
 
 dotenv.config();
 
@@ -176,6 +177,7 @@ app.use("/api/staff-details", staffDetailsRoutes);
 
 app.use("/api/materialrequest", materialRequest);
 app.use("/api/materialroute", materialRoute);
+app.use("/api/donations", donationRoutes);
 
 const defaultQuestions = [
   "STAFF NO.",
