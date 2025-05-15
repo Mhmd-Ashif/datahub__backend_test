@@ -91,26 +91,81 @@ const getAllMaterials = asyncHandler(async (req, res) => {
 
 // Create a new material entry with multiple materials
 const createMaterial = asyncHandler(async (req, res) => {
-  const { userName, userId, title, materials } = req.body;
-  const materialEntry = await TeachingLearningMaterial.create({
+  const {
     userName,
     userId,
     title,
     materials,
-  });
-  res.status(201).json({ data: materialEntry });
+    requested,
+    id,
+    newRequestedMaterial,
+  } = req.body;
+  if (requested) {
+    try {
+      const updated = await TeachingLearningMaterial.findByIdAndUpdate(
+        id,
+        {
+          $push: {
+            requestedMaterials: {
+              $each: [newRequestedMaterial],
+              $position: 0,
+            },
+          },
+        },
+        { new: true }
+      );
+
+      if (!updated) {
+        return res.status(404).json({ message: "Material not found" });
+      }
+
+      res.status(200).json({ data: updated });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  } else {
+    const materialEntry = await TeachingLearningMaterial.create({
+      userName,
+      userId,
+      title,
+      materials,
+    });
+    res.status(201).json({ data: materialEntry });
+  }
 });
 
 // Update a material entry (add, edit, or delete materials in the array)
 const updateMaterial = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { title, materials } = req.body;
-  const materialEntry = await TeachingLearningMaterial.findByIdAndUpdate(
-    id,
-    { title, materials },
-    { new: true }
-  );
-  res.status(200).json({ data: materialEntry });
+  const { title, materials, requested, updatedMaterials } = req.body;
+  if (requested) {
+    console.log("this is reqeusted");
+    console.log(req.body);
+    try {
+      const updated = await TeachingLearningMaterial.findByIdAndUpdate(
+        id,
+        { $set: { requestedMaterials: updatedMaterials } },
+        { new: true }
+      );
+
+      if (!updated) {
+        return res
+          .status(404)
+          .json({ message: "TeachingLearningMaterial not found" });
+      }
+
+      res.status(200).json({ data: updated });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  } else {
+    const materialEntry = await TeachingLearningMaterial.findByIdAndUpdate(
+      id,
+      { title, materials },
+      { new: true }
+    );
+    res.status(200).json({ data: materialEntry });
+  }
 });
 
 // Delete a material entry
@@ -181,8 +236,8 @@ const _deleteInspection = asyncHandler(async (req, res) => {
 
 const updateInduvidualInspection = async (req, res) => {
   try {
-    console.log('control reaches controller')
-    console.log(req.body)
+    console.log("control reaches controller");
+    console.log(req.body);
     const { id, type, text, date, userId, staffType } = req.body;
 
     if (!["inspection1", "inspection2"].includes(type)) {

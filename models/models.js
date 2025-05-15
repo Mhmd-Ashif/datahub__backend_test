@@ -1000,6 +1000,31 @@ const materialItemSchema = new mongoose.Schema({
   },
 });
 
+const requestedItemSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+  },
+  quantity: {
+    type: Number,
+    required: true,
+  },
+  remarks: {
+    type: String,
+    required: false,
+  },
+  date: {
+    type: Date,
+    required: true,
+    default: Date.now,
+  },
+  status: {
+    type: String,
+    enum: ["approved", "pending", "rejected"],
+    default: "pending",
+  },
+});
+
 const teachingLearningMaterialSchema = new mongoose.Schema(
   {
     userName: {
@@ -1016,6 +1041,7 @@ const teachingLearningMaterialSchema = new mongoose.Schema(
       required: true,
     },
     materials: [materialItemSchema], // Array of materials
+    requestedMaterials: [requestedItemSchema],
     archieved: {
       type: Boolean,
       default: false,
