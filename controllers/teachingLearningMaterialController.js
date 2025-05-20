@@ -264,6 +264,43 @@ const updateInduvidualInspection = async (req, res) => {
   }
 };
 
+const transferTeachingMaterial = async (req, res) => {
+  const { from, to, title, materials, materialId, currentEntryId } = req.body;
+
+  const transferObject = {
+    from,
+    to,
+    title,
+    materials,
+    date: new Date(),
+    materialId,
+    currentEntryId,
+  };
+
+  try {
+    const update1 = await TeachingLearningMaterial.findByIdAndUpdate(
+      currentEntryId,
+      { $push: { transfers: transferObject } },
+      { new: true }
+    );
+
+    const update2 = await TeachingLearningMaterial.findByIdAndUpdate(
+      materialId,
+      { $push: { transfers: transferObject } },
+      { new: true }
+    );
+
+    res.status(200).json({
+      message: "Transfer data updated successfully",
+      updatedCurrent: update1,
+      updatedMaterial: update2,
+    });
+  } catch (error) {
+    console.error("Transfer Error:", error);
+    res.status(500).json({ message: "Transfer failed", error });
+  }
+};
+
 module.exports = {
   getAllMaterials,
   createMaterial,
@@ -274,4 +311,5 @@ module.exports = {
   _deleteInspection,
   deleteMaterialPermanent,
   updateInduvidualInspection,
+  transferTeachingMaterial,
 };

@@ -26,6 +26,10 @@ const teachingLearningMaterialController = require("../controllers/teachingLearn
 // CRUD Routes
 router.get("/", teachingLearningMaterialController.getAllMaterials);
 router.post("/", teachingLearningMaterialController.createMaterial);
+router.put(
+  "/transfer",
+  teachingLearningMaterialController.transferTeachingMaterial
+);
 router.put("/:id", teachingLearningMaterialController.updateMaterial);
 router.delete("/:id", teachingLearningMaterialController.deleteMaterial);
 router.delete(

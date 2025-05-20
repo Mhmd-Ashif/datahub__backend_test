@@ -1058,6 +1058,18 @@ const teachingLearningMaterialSchema = new mongoose.Schema(
         },
       },
     ],
+     transfers: [
+      {
+        from: String,
+        to: String,
+        title: String,
+        materials: Array,
+        date: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
   },
   { timestamps: true }
 );
