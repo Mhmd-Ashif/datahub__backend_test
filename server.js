@@ -49,6 +49,7 @@ const staffDetailsRoutes = require("./admin/routes/staffDetails.routes.js");
 const materialRoute = require("./routes/materialRoute.js");
 const materialRequest = require("./routes/materialRequest.js");
 const donationRoutes = require("./admin/routes/donation.routes.js");
+const studentMasterRoutes = require("./admin/routes/studentMaster.routes.js");
 
 dotenv.config();
 
@@ -178,6 +179,7 @@ app.use("/api/staff-details", staffDetailsRoutes);
 app.use("/api/materialrequest", materialRequest);
 app.use("/api/materialroute", materialRoute);
 app.use("/api/donations", donationRoutes);
+app.use("/api/student-master", studentMasterRoutes);
 
 const defaultQuestions = [
   "STAFF NO.",
@@ -453,6 +455,7 @@ const connectDB = async () => {
       useUnifiedTopology: true,
     });
     console.log("MongoDB Connected");
+    // await addStudentMaster();
     // await updateStudentsArchive()
     // console.log('added archived')
     // await syncModels();
@@ -469,6 +472,16 @@ const connectDB = async () => {
     process.exit(1);
   }
 };
+const StudentMaster = require("./admin/models/studentMaster.js");
+const studentMasterData = require("./final.json");
+async function addStudentMaster() {
+  try {
+    await StudentMaster.insertMany(studentMasterData);
+    console.log("Student master data added successfully");
+  } catch (error) {
+    console.log("error adding student master data", error.message);
+  }
+}
 
 connectDB();
 
