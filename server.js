@@ -50,6 +50,7 @@ const materialRoute = require("./routes/materialRoute.js");
 const materialRequest = require("./routes/materialRequest.js");
 const donationRoutes = require("./admin/routes/donation.routes.js");
 const studentMasterRoutes = require("./admin/routes/studentMaster.routes.js");
+const feeRoutes = require("./admin/routes/fee.routes.js");
 
 dotenv.config();
 
@@ -180,6 +181,7 @@ app.use("/api/materialrequest", materialRequest);
 app.use("/api/materialroute", materialRoute);
 app.use("/api/donations", donationRoutes);
 app.use("/api/student-master", studentMasterRoutes);
+app.use("/api/fee-receipts", feeRoutes);
 
 const defaultQuestions = [
   "STAFF NO.",
