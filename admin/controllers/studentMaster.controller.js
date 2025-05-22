@@ -1,5 +1,6 @@
 const { Student } = require("../../models/models");
 const StudentMaster = require("../models/studentMaster");
+const crypto = require("crypto");
 
 // Utility to get next registerNo
 const getNextRegisterNo = async () => {
@@ -7,6 +8,22 @@ const getNextRegisterNo = async () => {
   let next = lastStudent ? parseInt(lastStudent.registerNo) + 1 : 1;
   return next.toString().padStart(4, "0");
 };
+
+const SECRET_KEY = "webgi215.official@gmail.com";
+
+function encrypt(text, password) {
+  text = text.toString();
+  password = password.toString();
+
+  const key = crypto.createHash("sha256").update(password).digest();
+  const iv = crypto.randomBytes(16);
+  const cipher = crypto.createCipheriv("aes-256-cbc", key, iv);
+
+  let encrypted = cipher.update(text, "utf8", "hex");
+  encrypted += cipher.final("hex");
+
+  return iv.toString("hex") + ":" + encrypted;
+}
 
 // CREATE new StudentMaster
 exports.createStudentMaster = async (req, res) => {
@@ -35,13 +52,16 @@ exports.createStudentMaster = async (req, res) => {
       udidNo,
     } = req.body;
 
+    const encryptedPassword = encrypt(mobileNo1, SECRET_KEY);
+
     // 1. Create actual student
     const newStudent = await Student.create({
       name,
       registerNo: "temp", // placeholder, will update later
-      password: mobileNo1,
+      password: encryptedPassword,
       phone: mobileNo1,
       gender: sex.toLowerCase(),
+      archive: "false",
     });
 
     // 2. Generate next register number
@@ -140,5 +160,55 @@ exports.getStudentMaster = async (req, res) => {
     res.json(student);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+exports.editStudentMaster = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updateData = req.body;
+
+    const updatedStudent = await StudentMaster.findByIdAndUpdate(
+      id,
+      updateData,
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!updatedStudent) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    res.status(200).json(updatedStudent);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.updateStudentFeeAmount = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { feeAmount } = req.body;
+
+    if (feeAmount === undefined) {
+      return res.status(400).json({ message: "feeAmount is required" });
+    }
+
+    const updatedStudent = await StudentMaster.findByIdAndUpdate(
+      id,
+      { feeAmount },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedStudent) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    res.status(200).json(updatedStudent);
+  } catch (error) {
+    console.error("Fee update error:", error);
+    res.status(500).json({ message: "Failed to update fee amount" });
   }
 };

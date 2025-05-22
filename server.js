@@ -557,9 +557,9 @@ connectDB();
 
 // mongoose.connection.on("open", async () => {
 //   try {
-//     await Student.updateMany(
-//       { messages: { $exists: false } }, // Match documents that have the "archieved" field
-//       { $set: { messages: [] } } // Remove the "archieved" field
+//     await StudentMaster.updateMany(
+//       { feeAmount: { $exists: false } }, // Match documents that have the "archieved" field
+//       { $set: { feeAmount: undefined } } // Remove the "archieved" field
 //     );
 //     console.log("Archieved field removed from all documents");
 //   } catch (error) {

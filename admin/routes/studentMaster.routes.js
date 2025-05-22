@@ -12,7 +12,7 @@ router.patch("/exit/:id", studentMasterController.markStudentAsExit);
 // DELETE - Delete
 router.delete("/:id", studentMasterController.deleteStudentMaster);
 
-// GET - All
+router.put("/:id", studentMasterController.editStudentMaster);
 
 // GET - Individual
 router.get("/:id", studentMasterController.getStudentMaster);

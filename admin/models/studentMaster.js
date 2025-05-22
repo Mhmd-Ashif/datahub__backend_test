@@ -27,6 +27,8 @@ const studentSchema = new mongoose.Schema({
   address: { type: String },
   isActive: { type: String }, // use Boolean instead of string if storing true/false
   studentId: { type: String },
+  feeAmount: { type: String },
+  caste: { type: String },
 });
 
 module.exports = mongoose.model("StudentMaster", studentSchema);
