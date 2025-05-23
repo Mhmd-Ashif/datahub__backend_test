@@ -202,7 +202,7 @@ const StaffSchema = new mongoose.Schema(
         "storesIncharge",
         "vocationalAssistant",
         "vocationalInstructor",
-        "ayyah",
+        "ayah",
       ],
     },
     students: [
