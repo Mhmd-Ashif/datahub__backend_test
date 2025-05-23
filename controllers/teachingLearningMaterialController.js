@@ -301,6 +301,29 @@ const transferTeachingMaterial = async (req, res) => {
   }
 };
 
+const updateMaterialItem = async (req, res) => {
+  const { tlmId, materialId } = req.params;
+  const { status, archieved } = req.body;
+
+  try {
+    const materialDoc = await TeachingLearningMaterial.findById(tlmId);
+    if (!materialDoc) return res.status(404).json({ message: "Not found" });
+
+    const material = materialDoc.materials.id(materialId);
+    if (!material)
+      return res.status(404).json({ message: "Material not found" });
+
+    if (status) material.status = status;
+    if (archieved !== undefined) material.archieved = archieved;
+
+    await materialDoc.save();
+    res.status(200).json({ message: "Updated successfully", material });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({ message: "Error updating material", error });
+  }
+};
+
 module.exports = {
   getAllMaterials,
   createMaterial,
@@ -312,4 +335,5 @@ module.exports = {
   deleteMaterialPermanent,
   updateInduvidualInspection,
   transferTeachingMaterial,
+  updateMaterialItem,
 };
