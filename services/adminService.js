@@ -1,5 +1,6 @@
 const { Admin, Staff, Student } = require("../models/models");
 const bcrypt = require("bcrypt");
+const StudentMaster = require("../admin/models/studentMaster");
 
 async function createAdmin(data) {
   const salt = await bcrypt.genSalt(5);
@@ -45,6 +46,13 @@ async function getStaffs() {
 
 async function getStudents() {
   return await Student.find().select("_id registerNo name level");
+}
+
+async function getStudentById(id) {
+  console.log(id);
+  return await StudentMaster.findOne({ studentId: id }).select(
+    "_id registerNo name level fathersName mothersName"
+  );
 }
 
 async function addStudents(staffId, studentId) {
@@ -100,4 +108,5 @@ module.exports = {
   removeStudents,
   editAccess,
   getAllUsernames,
+  getStudentById,
 };

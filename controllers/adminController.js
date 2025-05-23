@@ -58,6 +58,17 @@ async function getStudents(req, res) {
   }
 }
 
+async function getStudentById(req, res) {
+  const id = req.params.id;
+  try {
+    const student = await adminService.getStudentById(id);
+    console.log(student);
+    res.json(student);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+}
+
 async function addStudents(req, res) {
   console.log(1);
   const staffId = req.body.staffId;
@@ -117,4 +128,5 @@ module.exports = {
   removeStudents,
   editAccess,
   getUsernames,
+  getStudentById,
 };
