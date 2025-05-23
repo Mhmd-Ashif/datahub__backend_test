@@ -202,6 +202,7 @@ const StaffSchema = new mongoose.Schema(
         "storesIncharge",
         "vocationalAssistant",
         "vocationalInstructor",
+        "ayyah",
       ],
     },
     students: [
@@ -1058,7 +1059,7 @@ const teachingLearningMaterialSchema = new mongoose.Schema(
         },
       },
     ],
-     transfers: [
+    transfers: [
       {
         from: String,
         to: String,
