@@ -53,6 +53,7 @@ const studentMasterRoutes = require("./admin/routes/studentMaster.routes.js");
 const feeRoutes = require("./admin/routes/fee.routes.js");
 const bonafideRoutes = require("./admin/routes/bonafide.routes.js");
 const feeConcessionRoutes = require("./admin/routes/feeConcession.routes.js");
+const notificationRoutes = require("./admin/routes/notification.routes.js");
 
 dotenv.config();
 
@@ -186,6 +187,7 @@ app.use("/api/student-master", studentMasterRoutes);
 app.use("/api/fee-receipts", feeRoutes);
 app.use("/api/bonafide", bonafideRoutes);
 app.use("/api/feeConcession", feeConcessionRoutes);
+app.use("/api/notification", notificationRoutes);
 
 const defaultQuestions = [
   "STAFF NO.",

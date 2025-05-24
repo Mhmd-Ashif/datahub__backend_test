@@ -1,5 +1,6 @@
 const FeeConcessionRequest = require("../models/feeConcession");
 const StudentMaster = require("../models/studentMaster");
+const Notification = require("../models/notification");
 
 // Generate auto-incremented receipt number
 const generateConcessionReceiptNo = async () => {
@@ -46,6 +47,10 @@ exports.updateRequest = async (req, res) => {
       }
     );
     if (!updated) return res.status(404).json({ message: "Request not found" });
+    await new Notification({
+      for: "superAdmin",
+      content: `Fee concession form is updated. Check it out!`,
+    }).save();
     res.json(updated);
   } catch (err) {
     res.status(500).json({ message: "Failed to update request", error: err });

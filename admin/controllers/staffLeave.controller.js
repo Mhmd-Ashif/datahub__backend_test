@@ -1,8 +1,13 @@
 const StaffLeaveService = require("../services/staffLeave.service");
+const Notification = require("../models/notification");
 
 exports.createLeave = async (req, res) => {
   try {
     const leave = await StaffLeaveService.createLeave(req.body);
+    await new Notification({
+      for: "admin",
+      content: `new ${req.body.type} request recieved from staff. Check it out!`,
+    }).save();
     res.status(201).json(leave);
   } catch (err) {
     res.status(400).json({ error: err.message });

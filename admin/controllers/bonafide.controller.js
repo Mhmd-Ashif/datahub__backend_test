@@ -1,10 +1,15 @@
 const BonafideRequest = require("../models/bonafide");
+const Notification = require("../models/notification");
 
 // Create a new bonafide request
 exports.createRequest = async (req, res) => {
   try {
     const newRequest = new BonafideRequest(req.body);
     const savedRequest = await newRequest.save();
+    await new Notification({
+      for: "superAdmin",
+      content: `New bonafide request received. Check it out!`,
+    }).save();
     res.status(201).json(savedRequest);
   } catch (error) {
     res.status(500).json({ message: "Failed to create request", error });
