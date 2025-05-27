@@ -45,6 +45,31 @@ router.delete(
 
 const upload = multer({ storage: multer.memoryStorage() });
 
+router.get("/:studentId/profile-pic", async (req, res) => {
+  try {
+    const { studentId } = req.params;
+
+    const student = await Student.findById(studentId).select("profilePic");
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      profilePicUrl: student.profilePic || null,
+    });
+  } catch (error) {
+    console.error("Error fetching profile picture:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+});
+
 // Upload or update profile picture
 router.post(
   "/upload-profile/:id",
