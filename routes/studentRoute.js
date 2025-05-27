@@ -1,6 +1,9 @@
 const express = require("express");
 const studentController = require("../controllers/studentController");
 const router = express.Router();
+const multer = require("multer");
+const { uploadToS3, deleteFromS3 } = require("../utils/s3");
+const { Student } = require("../models/models");
 
 // admin side
 router.post("/", studentController.createStudent);
@@ -38,6 +41,62 @@ router.put(
 router.delete(
   "/:id/growthanddevelopment/:recordId",
   studentController.deleteGrowthAndDevelopment
+);
+
+const upload = multer({ storage: multer.memoryStorage() });
+
+// Upload or update profile picture
+router.post(
+  "/upload-profile/:id",
+  upload.single("profilePic"),
+  async (req, res) => {
+    try {
+      const student = await Student.findById(req.params.id);
+      if (!student)
+        return res.status(404).json({ message: "Student not found" });
+
+      // Delete old profile pic if exists
+      if (student.profilePic) {
+        await deleteFromS3(student.profilePic);
+      }
+
+      const imageUrl = await uploadToS3(req.file);
+      student.profilePic = imageUrl;
+      await student.save();
+
+      res.json({ message: "Profile picture uploaded", imageUrl });
+    } catch (error) {
+      console.error("Error uploading profile picture:", error);
+      res.status(500).json({ error: error.message });
+    }
+  }
+);
+
+// Upload new photos (multiple)
+router.post(
+  "/upload-photos/:id",
+  upload.array("photos", 10),
+  async (req, res) => {
+    try {
+      const student = await Student.findById(req.params.id);
+      if (!student)
+        return res.status(404).json({ message: "Student not found" });
+
+      const uploadedImages = await Promise.all(
+        req.files.map(async (file) => {
+          const url = await uploadToS3(file);
+          return { url, context: req.body.context || "" };
+        })
+      );
+
+      student.photos.push(...uploadedImages);
+      await student.save();
+
+      res.json({ message: "Photos uploaded", photos: uploadedImages });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
 );
 
 module.exports = router;
