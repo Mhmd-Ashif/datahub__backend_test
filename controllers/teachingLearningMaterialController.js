@@ -256,13 +256,125 @@ const updateInduvidualInspection = async (req, res) => {
     if (!updatedDoc) {
       return res.status(404).json({ message: "Material not found" });
     }
-
+    console.log("insp done");
     res.status(200).json({ message: "Inspection updated", data: updatedDoc });
   } catch (error) {
     console.error("Update error:", error);
     res.status(500).json({ message: "Server error" });
   }
 };
+
+// const transferTeachingMaterial = async (req, res) => {
+//   console.log("this is data incoming");
+
+//   const { from, to, title, materials, materialId, currentEntryId } = req.body;
+
+//   const transferObject = {
+//     from,
+//     to,
+//     title,
+//     materials,
+//     date: new Date(),
+//     materialId,
+//     currentEntryId,
+//   };
+
+//   console.log("req coming here", transferObject);
+
+//   try {
+//     const update1 = await TeachingLearningMaterial.findByIdAndUpdate(
+//       currentEntryId,
+//       { $push: { transfers: transferObject } },
+//       { new: true }
+//     );
+
+//     const update2 = await TeachingLearningMaterial.findByIdAndUpdate(
+//       materialId,
+//       { $push: { transfers: transferObject } },
+//       { new: true }
+//     );
+
+//     res.status(200).json({
+//       message: "Transfer data updated successfully",
+//       updatedCurrent: update1,
+//       updatedMaterial: update2,
+//     });
+//   } catch (error) {
+//     console.error("Transfer Error:");
+//     res.status(500).json({ message: "Transfer failed", error });
+//   }
+// };
+// v2
+// const transferTeachingMaterial = async (req, res) => {
+//   const { from, to, title, materials, materialId, currentEntryId } = req.body;
+
+//   const transferObject = {
+//     from,
+//     to,
+//     title,
+//     materials,
+//     date: new Date(),
+//     materialId,
+//     currentEntryId,
+//   };
+
+//   try {
+//     const currentEntry = await TeachingLearningMaterial.findById(currentEntryId);
+//     const targetMaterial = await TeachingLearningMaterial.findById(materialId);
+
+//     if (!currentEntry || !targetMaterial) {
+//       return res.status(404).json({ message: "Entries not found" });
+//     }
+
+//     // 1. Reduce quantity or remove materials in currentEntry
+//     currentEntry.materials = currentEntry.materials.reduce((acc, mat) => {
+//       const selected = materials.find((m) => m._id === String(mat._id));
+//       if (selected) {
+//         const newQty = mat.quantity - selected.selectedQuantity;
+//         if (newQty > 0) {
+//           acc.push({ ...mat.toObject(), quantity: newQty });
+//         }
+//       } else {
+//         acc.push(mat);
+//       }
+//       return acc;
+//     }, []);
+
+//     // 2. Add/merge materials in targetMaterial
+//     materials.forEach((mat) => {
+//       const existingMatIndex = targetMaterial.materials.findIndex(
+//         (m) => String(m._id) === String(mat._id)
+//       );
+
+//       if (existingMatIndex !== -1) {
+//         targetMaterial.materials[existingMatIndex].quantity += mat.selectedQuantity;
+//       } else {
+//         const newMaterial = {
+//           ...mat,
+//           quantity: mat.selectedQuantity,
+//         };
+//         delete newMaterial.selectedQuantity;
+//         targetMaterial.materials.push(newMaterial);
+//       }
+//     });
+
+//     // 3. Push transfer logs
+//     currentEntry.transfers.push(transferObject);
+//     targetMaterial.transfers.push(transferObject);
+
+//     await currentEntry.save();
+//     await targetMaterial.save();
+
+//     res.status(200).json({
+//       message: "Transfer completed successfully",
+//       updatedCurrent: currentEntry,
+//       updatedMaterial: targetMaterial,
+//     });
+//   } catch (error) {
+//     console.error("Transfer Error:", error);
+//     res.status(500).json({ message: "Transfer failed", error });
+//   }
+// };
 
 const transferTeachingMaterial = async (req, res) => {
   const { from, to, title, materials, materialId, currentEntryId } = req.body;
@@ -278,26 +390,127 @@ const transferTeachingMaterial = async (req, res) => {
   };
 
   try {
-    const update1 = await TeachingLearningMaterial.findByIdAndUpdate(
-      currentEntryId,
-      { $push: { transfers: transferObject } },
-      { new: true }
+    const currentEntry = await TeachingLearningMaterial.findById(
+      currentEntryId
     );
+    const targetMaterial = await TeachingLearningMaterial.findById(materialId);
 
-    const update2 = await TeachingLearningMaterial.findByIdAndUpdate(
-      materialId,
-      { $push: { transfers: transferObject } },
-      { new: true }
-    );
+    if (!currentEntry || !targetMaterial) {
+      return res.status(404).json({ message: "Entries not found" });
+    }
+
+    // 1. Reduce quantity or remove materials in currentEntry
+    currentEntry.materials = currentEntry.materials.reduce((acc, mat) => {
+      const selected = materials.find((m) => m._id === String(mat._id));
+      if (selected) {
+        const newQty = mat.quantity - selected.selectedQuantity;
+        if (newQty > 0) {
+          acc.push({ ...mat.toObject(), quantity: newQty });
+        }
+      } else {
+        acc.push(mat);
+      }
+      return acc;
+    }, []);
+
+    // 2. Add/merge materials in targetMaterial
+    materials.forEach((mat) => {
+      const existingMatIndex = targetMaterial.materials.findIndex(
+        (m) => String(m._id) === String(mat._id)
+      );
+
+      if (existingMatIndex !== -1) {
+        targetMaterial.materials[existingMatIndex].quantity +=
+          mat.selectedQuantity;
+      } else {
+        const newMaterial = {
+          ...mat,
+          quantity: mat.selectedQuantity,
+        };
+        delete newMaterial.selectedQuantity;
+        targetMaterial.materials.push(newMaterial);
+      }
+    });
+
+    // 3. Push transfer logs
+    currentEntry.transfers.push(transferObject);
+    targetMaterial.transfers.push(transferObject);
+
+    await currentEntry.save();
+    await targetMaterial.save();
 
     res.status(200).json({
-      message: "Transfer data updated successfully",
-      updatedCurrent: update1,
-      updatedMaterial: update2,
+      message: "Transfer completed successfully",
+      updatedCurrent: currentEntry,
+      updatedMaterial: targetMaterial,
     });
   } catch (error) {
     console.error("Transfer Error:", error);
     res.status(500).json({ message: "Transfer failed", error });
+  }
+};
+
+const updateMaterialItem = async (req, res) => {
+  const { tlmId, materialId } = req.params;
+  const { status, archieved } = req.body;
+
+  try {
+    const materialDoc = await TeachingLearningMaterial.findById(tlmId);
+    if (!materialDoc) return res.status(404).json({ message: "Not found" });
+
+    const material = materialDoc.materials.id(materialId);
+    if (!material)
+      return res.status(404).json({ message: "Material not found" });
+
+    if (status) material.status = status;
+    if (archieved !== undefined) material.archieved = archieved;
+
+    await materialDoc.save();
+    res.status(200).json({ message: "Updated successfully", material });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({ message: "Error updating material", error });
+  }
+};
+
+const shiftRequestedMaterial = async (req, res) => {
+  const materialId = req.params.id;
+
+  try {
+    // Find the document containing the requested material
+    const doc = await TeachingLearningMaterial.findOne({
+      "requestedMaterials._id": materialId,
+    });
+
+    if (!doc) {
+      return res
+        .status(404)
+        .json({ message: "Material not found in requestedMaterials" });
+    }
+
+    // Find the index of the requested material
+    const index = doc.requestedMaterials.findIndex(
+      (item) => item._id.toString() === materialId
+    );
+
+    if (index === -1) {
+      return res.status(404).json({ message: "Requested material not found" });
+    }
+
+    let requestedMaterial = doc.requestedMaterials[index];
+    requestedMaterial = { ...requestedMaterial.toObject(), status: "none" };
+    // Remove from requestedMaterials and push to materials
+    doc.requestedMaterials.splice(index, 1);
+    doc.materials.push(requestedMaterial);
+
+    await doc.save();
+
+    res
+      .status(200)
+      .json({ message: "Material shifted successfully", updatedDoc: doc });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -312,4 +525,6 @@ module.exports = {
   deleteMaterialPermanent,
   updateInduvidualInspection,
   transferTeachingMaterial,
+  updateMaterialItem,
+  shiftRequestedMaterial,
 };

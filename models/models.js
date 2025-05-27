@@ -993,6 +993,11 @@ const materialItemSchema = new mongoose.Schema({
       enum: ["Staff", "Admin"],
     },
   },
+  status: {
+    type: String,
+    enum: ["approved", "pending", "rejected", "none"],
+    default: "none",
+  },
   archieved: {
     type: Boolean,
     default: false,
