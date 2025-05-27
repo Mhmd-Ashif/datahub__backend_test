@@ -66,19 +66,18 @@ const controller = require("../controllers/teachingLearningMaterialController");
 // --- Teaching Learning Materials CRUD ---
 router.get("/", controller.getAllMaterials); // Get all materials
 router.post("/", controller.createMaterial); // Create new material
+router.put("/transfer", controller.transferTeachingMaterial);
 router.put("/:id", controller.updateMaterial); // Update material by ID
 router.delete("/:id", controller.deleteMaterial); // Soft delete material by ID
 router.delete("/del/:id", controller.deleteMaterialPermanent); // Permanent delete
 
-// --- Update a specific material item inside a TLM ---
-router.put("/:tlmId/material/:materialId", controller.updateMaterialItem);
-
 // --- Transfer materials ---
-router.put("/transfer", controller.transferTeachingMaterial);
 
 // --- Inspections ---
 // Add inspection to material
 router.post("/inspection/:materialId", controller._addInspection);
+
+router.put("/shift-material/:id", controller.shiftRequestedMaterial);
 
 // Update specific inspection for a material
 router.put(
@@ -92,9 +91,12 @@ router.delete(
   controller._deleteInspection
 );
 
+// --- Update a specific material item inside a TLM ---
+router.put("/:tlmId/material/:materialId", controller.updateMaterialItem);
+
 // Update individual inspection (bulk or special case)
 router.put(
-  "/update/individual/material/inspection",
+  "/update/induvidual/material/inspection",
   controller.updateInduvidualInspection
 );
 
