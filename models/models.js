@@ -184,6 +184,10 @@ const StaffSchema = new mongoose.Schema(
       // required: true,
       maxlength: 30,
     },
+    profilePic: {
+      type: String,
+      default: "",
+    },
     password: {
       type: String,
       required: true,

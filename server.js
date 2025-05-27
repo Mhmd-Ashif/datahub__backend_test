@@ -19,13 +19,7 @@ const staffMeetingRoutes = require("./routes/staffMeetingRoutes");
 const admissionRoutes = require("./admin/routes/admissionRoutes.js");
 const admissionFormRoutes = require("./admin/routes/formFields.js");
 const basicDetails = require("./data/basicDetails.js");
-const {
-  Question,
-  Staff,
-  SelfHelpSkillAssessment,
-  SecondaryAssessment,
-  VocationalAssessment,
-} = require("./models/models.js");
+const { Staff } = require("./models/models.js");
 const basicDetailsRoutes = require("./routes/basicDetailsRoute.js");
 const pinnedStudentRoutes = require("./routes/pinnedStudentRoute.js");
 const historyRoutes = require("./routes/history.js");
@@ -185,6 +179,20 @@ const connectDB = async () => {
 };
 
 connectDB();
+
+// mongoose.connection.once("open", async () => {
+//   try {
+//     // Update all staff documents that do NOT have profilePic field
+//     const result = await Staff.updateMany(
+//       { profilePic: { $exists: false } },
+//       { $set: { profilePic: "" } }
+//     );
+
+//     console.log(`Updated ${result.modifiedCount} staff documents.`);
+//   } catch (error) {
+//     console.error("Error updating staff documents:", error);
+//   }
+// });
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
