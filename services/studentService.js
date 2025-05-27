@@ -15,6 +15,8 @@ const {
   HomeProgram,
 } = require("../models/models");
 
+const Notification = require("../admin/models/notification");
+
 const crypto = require("crypto");
 const { start } = require("repl");
 
@@ -405,6 +407,18 @@ const createGrowthAndDevelopment = async (studentId, growthData) => {
 
     await student.save();
 
+    const notification22 = new Notification({
+      for: "staff",
+      content: `Growth and Development created for ${student.name}`,
+    });
+    await notification22.save();
+
+    const notification2 = new Notification({
+      for: "admin",
+      content: `Growth and Development created for ${student.name}`,
+    });
+    await notification2.save();
+
     return student.growthAndDevelopment;
   } catch (err) {
     throw new Error(err.message);
@@ -426,6 +440,18 @@ const updateGrowthAndDevelopment = async (studentId, recordId, growthData) => {
     student.growthAndDevelopment[recordIndex] = growthData;
     await student.save();
 
+    const notification22 = new Notification({
+      for: "staff",
+      content: `Growth and Development Updated for ${student.name}`,
+    });
+    await notification22.save();
+
+    const notification2 = new Notification({
+      for: "admin",
+      content: `Growth and Development Updated for ${student.name}`,
+    });
+    await notification2.save();
+
     return student.growthAndDevelopment[recordIndex];
   } catch (err) {
     throw new Error(err.message);
@@ -445,6 +471,18 @@ const deleteGrowthAndDevelopment = async (studentId, recordId) => {
     if (recordIndex === -1) {
       throw new Error("Growth and development record not found");
     }
+
+    const notification22 = new Notification({
+      for: "staff",
+      content: `Growth and Development Deleted for ${student.name}`,
+    });
+    await notification22.save();
+
+    const notification2 = new Notification({
+      for: "admin",
+      content: `Growth and Development Deleted for ${student.name}`,
+    });
+    await notification2.save();
 
     student.growthAndDevelopment.splice(recordIndex, 1);
     await student.save();
