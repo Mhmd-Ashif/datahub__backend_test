@@ -11,8 +11,10 @@ const createFieldRoutes = (Model, fieldType) => {
       const fields = await Model.find({ isActive: true }).sort({
         questionNo: 1,
       });
+      console.log(fields);
       res.json(fields);
     } catch (err) {
+      console.log(err);
       res.status(500).json({ error: err.message });
     }
   });

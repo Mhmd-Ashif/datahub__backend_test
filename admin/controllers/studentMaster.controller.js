@@ -25,83 +25,91 @@ function encrypt(text, password) {
   return iv.toString("hex") + ":" + encrypted;
 }
 
-// CREATE new StudentMaster
 exports.createStudentMaster = async (req, res) => {
-  try {
-    const {
-      name,
-      sex,
-      dob,
-      dataOfJoining,
-      fathersName,
-      mothersName,
-      city,
-      pinCode,
-      mobileNo1,
-      mobileNo2,
-      bloodGroup,
-      address,
-      email,
-      typeOfDisabilityInBook,
-      percentOfDisability,
-      pdBookNo,
-      bankAccountNo,
-      bankAndBranch,
-      smartCardNo,
-      aadharNo,
-      udidNo,
-    } = req.body;
+  const studentData = req.body ? req.body : req;
+  console.log(studentData);
 
-    const encryptedPassword = encrypt(mobileNo1, SECRET_KEY);
+  try {
+    const studentData = req.body ? req.body : req;
+
+    const encryptedPassword = encrypt(studentData.mobileNo1, SECRET_KEY);
 
     // 1. Create actual student
     const newStudent = await Student.create({
-      name,
+      name: studentData.name,
       registerNo: "temp", // placeholder, will update later
       password: encryptedPassword,
-      phone: mobileNo1,
-      gender: sex.toLowerCase(),
+      phone: Number(studentData.mobileNo1),
+      gender: studentData.sex ? studentData.sex.toLowerCase() : undefined,
       archive: "false",
+      profilePic: studentData.photoUrl || "",
     });
 
     // 2. Generate next register number
     const registerNo = await getNextRegisterNo();
 
-    // 3. Create StudentMaster
-    const studentMaster = await StudentMaster.create({
+    // 3. Create StudentMaster with mapped fields
+    const studentMasterData = {
       registerNo,
-      name,
-      sex,
-      dob,
-      dataOfJoining,
-      fathersName,
-      mothersName,
-      city,
-      pinCode,
-      mobileNo1,
-      mobileNo2,
-      bloodGroup,
-      address,
-      email,
-      typeOfDisabilityInBook,
-      percentOfDisability,
-      pdBookNo,
-      bankAccountNo,
-      bankAndBranch,
-      smartCardNo,
-      aadharNo,
-      udidNo,
+      name: studentData.name || null,
+      sex: studentData.sex || null,
+      dob: studentData.dob || null,
+      dataOfJoining: studentData.dataOfJoining || new Date().toISOString(),
+      fathersName: studentData.fathersName || null,
+      mothersName: studentData.mothersName || null,
+      city: studentData.city || null,
+      pinCode: studentData.pinCode || null,
+      mobileNo1: studentData.mobileNo1 || null,
+      mobileNo2: studentData.mobileNo2 || null,
+      bloodGroup: studentData.bloodGroup || null,
+      address: studentData.address || null,
+      email: studentData.email || null,
+      typeOfDisabilityInBook: studentData.typeOfDisabilityInBook || null,
+      percentOfDisability: studentData.percentOfDisability || null,
+      pdBookNo: studentData.pdBookNo || null,
+      bankAccountNo: studentData.bankAccountNo || null,
+      bankAndBranch: studentData.bankAndBranch || null,
+      smartCardNo: studentData.smartCardNo || null,
+      aadharNo: studentData.aadharNo || null,
+      udidNo: studentData.udidNo || null,
       isActive: "True",
       studentId: newStudent._id.toString(),
-    });
+      // New fields
+      rationCardNo: studentData.rationCardNo || null,
+      tncmhisNo: studentData.tncmhisNo || null,
+      disabilityGrantRegNo: studentData.disabilityGrantRegNo || null,
+      udidValidityTill: studentData.udidValidityTill || null,
+      bankBranch: studentData.bankBranch || null,
+      motherTongue: studentData.motherTongue || null,
+      caste: studentData.caste || null,
+      otherCaste: studentData.otherCaste || null,
+      fathersOccupation: studentData.fathersOccupation || null,
+      whatsappNumberPreference: studentData.whatsappNumberPreference || null,
+      emergencyContactNumber: studentData.emergencyContactNumber || null,
+      medicinesInUse: studentData.medicinesInUse || null,
+      previousSchools: studentData.previousSchools || null,
+      specialTalents: studentData.specialTalents || null,
+      siblings: studentData.siblings || [],
+    };
+
+    const studentMaster = await StudentMaster.create(studentMasterData);
 
     // 4. Update student with correct registerNo
     newStudent.registerNo = registerNo;
     await newStudent.save();
 
-    res.status(201).json(studentMaster);
+    if (req.body) {
+      res.status(201).json(studentMaster);
+      return;
+    }
+    return studentMaster;
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.log(error);
+    if (req.body) {
+      res.status(500).json({ message: error.message });
+      return;
+    }
+    return error.message;
   }
 };
 

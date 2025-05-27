@@ -29,6 +29,29 @@ const studentSchema = new mongoose.Schema({
   studentId: { type: String },
   feeAmount: { type: String },
   caste: { type: String },
+  //NEW FIELDS
+  rationCardNo: { type: String },
+  tncmhisNo: { type: String },
+  disabilityGrantRegNo: { type: String },
+  udidValidityTill: { type: String },
+  bankBranch: { type: String },
+
+  motherTongue: { type: String },
+  caste: { type: String },
+  otherCaste: { type: String },
+  fathersOccupation: { type: String },
+  whatsappNumberPreference: { type: String },
+  emergencyContactNumber: { type: String },
+  medicinesInUse: { type: String },
+  previousSchools: { type: String },
+  specialTalents: { type: String },
+  siblings: [
+    {
+      name: String,
+      age: String,
+      relation: String,
+    },
+  ],
 });
 
 module.exports = mongoose.model("StudentMaster", studentSchema);

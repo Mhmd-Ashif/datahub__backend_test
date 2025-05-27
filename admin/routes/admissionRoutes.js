@@ -10,6 +10,9 @@ const { createStudent } = require("../../services/studentService");
 const fs = require("fs");
 
 const { uploadToS3, deleteFromS3 } = require("../../utils/s3"); // Import the S3 functions
+const {
+  createStudentMaster,
+} = require("../controllers/studentMaster.controller");
 
 // Remove the local storage configuration and replace with memory storage
 const storage = multer.memoryStorage(); // Store file in memory for S3 upload
@@ -202,10 +205,41 @@ router.post("/save-progress/:id", async (req, res) => {
   }
 });
 
-// Final submission by admin (creates user & links to form)
+// // Final submission by admin (creates user & links to form)
+// router.post("/final-submit/:id", async (req, res) => {
+//   try {
+//     const form = await AdmissionForm.findById(req.params.id);
+
+//     if (!form) {
+//       return res.status(404).json({ error: "Admission form not found" });
+//     }
+
+//     if (form.status !== "parents completed") {
+//       return res.status(400).json({ error: "Parents section not completed" });
+//     }
+
+//     const updatedForm = await AdmissionForm.findByIdAndUpdate(
+//       req.params.id,
+//       { status: "finished" },
+//       { new: true }
+//     );
+
+//     res.json({
+//       message: "Application completed",
+//       form: updatedForm,
+//       // student: response,
+//     });
+//   } catch (err) {
+//     console.error(err);
+//     res.status(400).json({ error: err.message });
+//   }
+// });
+// Updated final submission route
 router.post("/final-submit/:id", async (req, res) => {
   try {
-    const form = await AdmissionForm.findById(req.params.id);
+    const form = await AdmissionForm.findById(req.params.id)
+      .populate("adminAnswers.questionId")
+      .populate("parentsAnswers.questionId");
 
     if (!form) {
       return res.status(404).json({ error: "Admission form not found" });
@@ -215,52 +249,46 @@ router.post("/final-submit/:id", async (req, res) => {
       return res.status(400).json({ error: "Parents section not completed" });
     }
 
-    // 📌 Extract name and phone from parentsAnswers
-    // const fullNameAnswer = form.parentsAnswers.find(
-    //   (a) => a.questionId.toString() === "68071e6e64e0dbcbf760d572"
-    // );
-    // const phoneAnswer = form.parentsAnswers.find(
-    //   (a) => a.questionId.toString() === "68071e6e64e0dbcbf760d57b"
-    // );
-    // const genderAnswer = form.parentsAnswers.find(
-    //   (a) => a.questionId.toString() === "68071e6e64e0dbcbf760d574"
-    // );
+    // Combine all answers and map to student master fields using 'refer'
+    const studentData = {};
 
-    // if (!fullNameAnswer || !phoneAnswer) {
-    //   return res.status(400).json({ error: "Required parent answers missing" });
-    // }
+    // Process admin answers
+    form.adminAnswers.forEach((item) => {
+      if (item.questionId.refer) {
+        studentData[item.questionId.refer] = item.answer;
+      }
+    });
 
-    // const name = fullNameAnswer.answer;
-    // const phone = phoneAnswer.answer;
-    // const gender = genderAnswer.answer;
+    // Process parents answers
+    form.parentsAnswers.forEach((item) => {
+      if (item.questionId.refer) {
+        studentData[item.questionId.refer] = item.answer;
+      }
+    });
 
-    // // 🔢 Get current max registerNo among active students
-    // const lastStudent = await Student.find({ isArchived: { $ne: true } })
-    //   .sort({ registerNo: -1 })
-    //   .limit(1);
-    // console.log(lastStudent);
+    // Add any additional fields from the admission form
+    if (form.photoUrl) studentData.photoUrl = form.photoUrl;
+    if (form.siblings && form.siblings.length > 0) {
+      studentData.siblings = form.siblings;
+    }
 
-    // const nextRegisterNo =
-    //   lastStudent.length > 0 ? lastStudent[0].registerNo + 1 : 1;
+    // Create the student master record
+    const studentMaster = await createStudentMaster(studentData);
 
-    // const response = await createStudent({
-    //   name,
-    //   phone,
-    //   gender: gender.toLowerCase(),
-    //   password: phone,
-    //   registerNo: nextRegisterNo,
-    // });
-
+    // Update the admission form
     const updatedForm = await AdmissionForm.findByIdAndUpdate(
       req.params.id,
-      { status: "finished" },
+      {
+        status: "finished",
+        studentId: studentMaster.studentId,
+      },
       { new: true }
     );
 
     res.json({
-      message: "Application completed",
+      message: "Application completed and student created",
       form: updatedForm,
-      // student: response,
+      student: studentMaster,
     });
   } catch (err) {
     console.error(err);
