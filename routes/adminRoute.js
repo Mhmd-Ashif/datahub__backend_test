@@ -10,6 +10,7 @@ router.delete("/staff/:id", adminController.deleteStaff);
 router.get("/staffs", adminController.getStaffs);
 //new
 router.get("/students", adminController.getStudents);
+router.get("/students/:id", adminController.getStudentById);
 router.put("/admin/staff/add-student", adminController.addStudents);
 router.put("/admin/staff/remove-student", adminController.removeStudents);
 router.put("/admin/staff/access", adminController.editAccess);
