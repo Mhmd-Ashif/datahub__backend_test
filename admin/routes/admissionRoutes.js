@@ -9,27 +9,14 @@ const path = require("path");
 const { createStudent } = require("../../services/studentService");
 const fs = require("fs");
 
-// Configure storage for uploaded files
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    // Create uploads directory if it doesn't exist
-    const uploadDir = path.join(__dirname, "../../uploads");
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    // Generate unique filename with timestamp
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
-    cb(null, "student-" + uniqueSuffix + ext);
-  },
-});
+const { uploadToS3, deleteFromS3 } = require("../../utils/s3"); // Import the S3 functions
 
-// File filter to allow only images
+// Remove the local storage configuration and replace with memory storage
+const storage = multer.memoryStorage(); // Store file in memory for S3 upload
+
+// File filter remains the same
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+  const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
@@ -49,23 +36,22 @@ const upload = multer({
   },
 });
 
-// Photo upload endpoint
+// Photo upload endpoint - updated for S3
 router.post("/upload", upload.single("photo"), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: "No file uploaded" });
     }
 
-    // Construct the URL to access the uploaded file
-    const photoUrl = `/uploads/${req.file.filename}`;
+    // Upload to S3
+    const photoUrl = await uploadToS3(req.file);
 
     res.status(200).json({
-      message: "File uploaded successfully",
+      message: "File uploaded successfully to S3",
       url: photoUrl,
-      filename: req.file.filename,
     });
   } catch (err) {
-    console.error("Error uploading file:", err);
+    console.error("Error uploading file to S3:", err);
     res.status(500).json({
       error: "Failed to upload file",
       details: err.message,
@@ -230,51 +216,51 @@ router.post("/final-submit/:id", async (req, res) => {
     }
 
     // 📌 Extract name and phone from parentsAnswers
-    const fullNameAnswer = form.parentsAnswers.find(
-      (a) => a.questionId.toString() === "68071e6e64e0dbcbf760d572"
-    );
-    const phoneAnswer = form.parentsAnswers.find(
-      (a) => a.questionId.toString() === "68071e6e64e0dbcbf760d57b"
-    );
-    const genderAnswer = form.parentsAnswers.find(
-      (a) => a.questionId.toString() === "68071e6e64e0dbcbf760d574"
-    );
+    // const fullNameAnswer = form.parentsAnswers.find(
+    //   (a) => a.questionId.toString() === "68071e6e64e0dbcbf760d572"
+    // );
+    // const phoneAnswer = form.parentsAnswers.find(
+    //   (a) => a.questionId.toString() === "68071e6e64e0dbcbf760d57b"
+    // );
+    // const genderAnswer = form.parentsAnswers.find(
+    //   (a) => a.questionId.toString() === "68071e6e64e0dbcbf760d574"
+    // );
 
-    if (!fullNameAnswer || !phoneAnswer) {
-      return res.status(400).json({ error: "Required parent answers missing" });
-    }
+    // if (!fullNameAnswer || !phoneAnswer) {
+    //   return res.status(400).json({ error: "Required parent answers missing" });
+    // }
 
-    const name = fullNameAnswer.answer;
-    const phone = phoneAnswer.answer;
-    const gender = genderAnswer.answer;
+    // const name = fullNameAnswer.answer;
+    // const phone = phoneAnswer.answer;
+    // const gender = genderAnswer.answer;
 
-    // 🔢 Get current max registerNo among active students
-    const lastStudent = await Student.find({ isArchived: { $ne: true } })
-      .sort({ registerNo: -1 })
-      .limit(1);
-    console.log(lastStudent);
+    // // 🔢 Get current max registerNo among active students
+    // const lastStudent = await Student.find({ isArchived: { $ne: true } })
+    //   .sort({ registerNo: -1 })
+    //   .limit(1);
+    // console.log(lastStudent);
 
-    const nextRegisterNo =
-      lastStudent.length > 0 ? lastStudent[0].registerNo + 1 : 1;
+    // const nextRegisterNo =
+    //   lastStudent.length > 0 ? lastStudent[0].registerNo + 1 : 1;
 
-    const response = await createStudent({
-      name,
-      phone,
-      gender: gender.toLowerCase(),
-      password: phone,
-      registerNo: nextRegisterNo,
-    });
+    // const response = await createStudent({
+    //   name,
+    //   phone,
+    //   gender: gender.toLowerCase(),
+    //   password: phone,
+    //   registerNo: nextRegisterNo,
+    // });
 
     const updatedForm = await AdmissionForm.findByIdAndUpdate(
       req.params.id,
-      { studentId: response._id, status: "finished" },
+      { status: "finished" },
       { new: true }
     );
 
     res.json({
       message: "Application completed",
       form: updatedForm,
-      student: response,
+      // student: response,
     });
   } catch (err) {
     console.error(err);
