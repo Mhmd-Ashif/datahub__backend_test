@@ -14,6 +14,7 @@ const {
   SpeechLanguageProfile,
   HomeProgram,
 } = require("../models/models");
+const StudentMaster = require("../admin/models/studentMaster");
 
 const Notification = require("../admin/models/notification");
 
@@ -43,6 +44,9 @@ async function createStudent(studentData) {
     ...studentData,
     password: encryptedPassword,
     archive: "false",
+    messages: [],
+    growthAndDevelopment: [],
+    profilePic: "",
   });
 
   return await newStudent.save();
@@ -92,11 +96,11 @@ async function loginStudents(registerNo, password) {
   return null;
 }
 
-async function resetPwd(phone, newPassword) {
+async function resetPwd(id, newPassword) {
   const encryptedPassword = encrypt(newPassword, SECRET_KEY);
 
   const updatedStudent = await Student.findOneAndUpdate(
-    { phone },
+    { _id: id },
     { password: encryptedPassword },
     { new: true }
   );
@@ -124,12 +128,28 @@ async function studentUpdate(
   gender,
   newPassword
 ) {
-  let updateData = { name, phone, level, registerNo, gender };
+  // Step 1: Update StudentMaster if it exists
+  const studentMaster = await StudentMaster.findOne({ studentId: id });
 
-  if (newPassword) {
-    await resetPwd(phone, newPassword);
+  if (studentMaster) {
+    studentMaster.name = name;
+    studentMaster.registerNo = registerNo;
+    studentMaster.sex = gender;
+    studentMaster.mobileNo1 = phone;
+    await studentMaster.save();
   }
 
+  // Step 2: Reset password only if it's different
+  if (newPassword) {
+    const student = await Student.findById(id);
+
+    if (student && student.password !== newPassword) {
+      await resetPwd(id, newPassword);
+    }
+  }
+
+  // Step 3: Update Student
+  const updateData = { name, phone, level, registerNo, gender };
   return await Student.findByIdAndUpdate(id, updateData, { new: true });
 }
 
