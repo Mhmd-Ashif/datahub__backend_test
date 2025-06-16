@@ -119,17 +119,37 @@ exports.markStudentAsExit = async (req, res) => {
     const { id } = req.params;
     const { dateOfExit } = req.body;
 
-    const student = await StudentMaster.findByIdAndUpdate(
+    // Find the main student record
+    const studentMaster = await StudentMaster.findById(id);
+    if (!studentMaster) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    const { studentId } = studentMaster;
+
+    // Update the StudentMaster record
+    const updatedMaster = await StudentMaster.findByIdAndUpdate(
       id,
-      { dateOfExit, isActive: "False" },
+      {
+        dateOfExit,
+        isActive: "False", // Consider using Boolean false instead of string
+      },
       { new: true }
     );
 
-    if (!student) return res.status(404).json({ message: "Student not found" });
+    // Archive corresponding Student record
+    await Student.findByIdAndUpdate(
+      studentId,
+      { archive: true },
+      { new: true }
+    );
 
-    res.json(student);
+    res.json(updatedMaster);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Error in markStudentAsExit:", error);
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 

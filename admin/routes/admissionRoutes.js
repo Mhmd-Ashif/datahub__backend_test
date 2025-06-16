@@ -205,35 +205,6 @@ router.post("/save-progress/:id", async (req, res) => {
   }
 });
 
-// // Final submission by admin (creates user & links to form)
-// router.post("/final-submit/:id", async (req, res) => {
-//   try {
-//     const form = await AdmissionForm.findById(req.params.id);
-
-//     if (!form) {
-//       return res.status(404).json({ error: "Admission form not found" });
-//     }
-
-//     if (form.status !== "parents completed") {
-//       return res.status(400).json({ error: "Parents section not completed" });
-//     }
-
-//     const updatedForm = await AdmissionForm.findByIdAndUpdate(
-//       req.params.id,
-//       { status: "finished" },
-//       { new: true }
-//     );
-
-//     res.json({
-//       message: "Application completed",
-//       form: updatedForm,
-//       // student: response,
-//     });
-//   } catch (err) {
-//     console.error(err);
-//     res.status(400).json({ error: err.message });
-//   }
-// });
 // Updated final submission route
 router.post("/final-submit/:id", async (req, res) => {
   try {
@@ -370,6 +341,35 @@ router.put("/update-fields/:id", async (req, res) => {
     res.json({ message: "Form updated successfully", form });
   } catch (err) {
     console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Delete admission and shift admissionNumbers
+router.delete("/delete/:id", async (req, res) => {
+  try {
+    const formToDelete = await AdmissionForm.findById(req.params.id);
+    if (!formToDelete) {
+      return res.status(404).json({ error: "Admission form not found" });
+    }
+
+    const deletedNumber = formToDelete.admissionNumber;
+
+    // Delete the target form
+    await formToDelete.deleteOne();
+
+    // Decrement admissionNumber for forms with higher numbers
+    const updated = await AdmissionForm.updateMany(
+      { admissionNumber: { $gt: deletedNumber } },
+      { $inc: { admissionNumber: -1 } }
+    );
+
+    res.json({
+      message: `Admission form deleted. ${updated.modifiedCount} admissionNumbers shifted.`,
+      deletedAdmissionNumber: deletedNumber,
+    });
+  } catch (err) {
+    console.error("Delete error:", err);
     res.status(500).json({ error: err.message });
   }
 });

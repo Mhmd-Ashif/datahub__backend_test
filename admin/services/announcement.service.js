@@ -5,6 +5,7 @@ const createAnnouncement = async (announcementData) => {
   return await announcement.save();
 };
 
+//get announscements for user
 const getAnnouncements = async (userId, userType) => {
   return await Announcement.find({
     $and: [

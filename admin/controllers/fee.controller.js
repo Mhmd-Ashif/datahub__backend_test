@@ -32,22 +32,57 @@ exports.editFee = async (req, res) => {
   }
 };
 
-exports.deleteFee = async (req, res) => {
-  try {
-    const fee = await Fee.findByIdAndDelete(req.params.id);
-    if (!fee) return res.status(404).json({ message: "Fee not found" });
-    res.status(200).json({ message: "Fee deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: "Error deleting fee", error });
-  }
-};
-
 exports.getAllFees = async (req, res) => {
   try {
     const fees = await Fee.find().sort({ createdAt: -1 });
     res.status(200).json(fees);
   } catch (error) {
     res.status(500).json({ message: "Error fetching fees", error });
+  }
+};
+exports.deleteFee = async (req, res) => {
+  try {
+    const fee = await Fee.findById(req.params.id);
+    if (!fee) return res.status(404).json({ message: "Fee not found" });
+
+    // Extract number and academic year from receiptNo
+    const [numberStr, academicYear] = fee.receiptNo.split("//");
+    const deletedNumber = parseInt(numberStr);
+
+    // Delete the target fee
+    await fee.deleteOne();
+
+    // Get all fees in the same academic year with higher receipt numbers
+    const feesToUpdate = await Fee.find({
+      receiptNo: { $regex: `^\\d{4}//${academicYear}$` },
+    });
+
+    // Filter and sort those with receiptNo > deleted
+    const shiftedFees = feesToUpdate
+      .map((f) => {
+        const [num, year] = f.receiptNo.split("//");
+        return {
+          _id: f._id,
+          num: parseInt(num),
+          year,
+        };
+      })
+      .filter((f) => f.num > deletedNumber && f.year === academicYear)
+      .sort((a, b) => a.num - b.num); // Ascending order
+
+    // Update each affected fee
+    for (const f of shiftedFees) {
+      const newNum = String(f.num - 1).padStart(4, "0");
+      const newReceiptNo = `${newNum}//${academicYear}`;
+      await Fee.findByIdAndUpdate(f._id, { receiptNo: newReceiptNo });
+    }
+
+    res.status(200).json({
+      message: `Fee deleted and ${shiftedFees.length} receiptNo(s) updated`,
+    });
+  } catch (error) {
+    console.error("Delete Fee Error:", error);
+    res.status(500).json({ message: "Error deleting fee", error });
   }
 };
 
