@@ -950,11 +950,9 @@ const WorkSpaceSchema = new mongoose.Schema(
 const materialItemSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: true,
   },
   quantity: {
     type: Number,
-    required: true,
   },
   remarks: {
     type: String,

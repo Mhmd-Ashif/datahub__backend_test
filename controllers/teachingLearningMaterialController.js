@@ -489,6 +489,7 @@ const shiftRequestedMaterial = async (req, res) => {
     }
 
     // Find the index of the requested material
+
     const index = doc.requestedMaterials.findIndex(
       (item) => item._id.toString() === materialId
     );
@@ -497,10 +498,12 @@ const shiftRequestedMaterial = async (req, res) => {
       return res.status(404).json({ message: "Requested material not found" });
     }
 
+    console.log("material reaches here");
     let requestedMaterial = doc.requestedMaterials[index];
     requestedMaterial = { ...requestedMaterial.toObject(), status: "none" };
     // Remove from requestedMaterials and push to materials
     doc.requestedMaterials.splice(index, 1);
+    console.log(requestedMaterial);
     doc.materials.push(requestedMaterial);
 
     await doc.save();
@@ -509,7 +512,13 @@ const shiftRequestedMaterial = async (req, res) => {
       .status(200)
       .json({ message: "Material shifted successfully", updatedDoc: doc });
   } catch (error) {
+    console.error(
+      "---------------------------------------err---------------------------------------"
+    );
     console.error(error);
+    console.error(
+      "---------------------------------------err---------------------------------------"
+    );
     res.status(500).json({ message: "Server error" });
   }
 };
