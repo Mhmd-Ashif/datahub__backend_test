@@ -42,12 +42,14 @@ async function getBasicDetails() {
 async function getTemplateCase() {
   return await Question.find({
     branch: "templatecase",
+    archieved: false,
   });
 }
 
 async function getSpeechLanguage() {
   return await Question.find({
     branch: "speechlanguage",
+    archieved: false,
   });
 }
 
