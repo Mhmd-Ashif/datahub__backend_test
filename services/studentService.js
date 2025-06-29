@@ -413,7 +413,7 @@ const getAllAssessments = async (studentId) => {
 async function getUserStudents(id) {
   return await Staff.find({ _id: id }).populate({
     path: "students",
-    select: "_id registerNo name level gender phone archive",
+    select: "_id registerNo name level gender phone archive ",
   });
 }
 

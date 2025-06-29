@@ -281,16 +281,80 @@ async function delTitle(name, title) {
 // SORT BASED UPON THE NUMBER
 async function getAllTitles() {
   // Aggregate results with normalized and sorted titles
+  // const results = await Question.aggregate([
+  //   {
+  //     $group: {
+  //       _id: { branch: "$branch", name: "$name" }, // Group by branch and name
+  //       titles: { $addToSet: "$title" }, // Collect unique titles
+  //     },
+  //   },
+  //   {
+  //     $project: {
+  //       _id: 0,
+  //       branch: "$_id.branch",
+  //       name: "$_id.name",
+  //       normalizedTitles: {
+  //         $map: {
+  //           input: "$titles",
+  //           as: "title",
+  //           in: {
+  //             original: "$$title",
+  //             normalized: {
+  //               $ifNull: [
+  //                 {
+  //                   $regexFind: {
+  //                     input: "$$title",
+  //                     regex: /^[^a-zA-Z]*(.+)/, // Match and capture meaningful part
+  //                   },
+  //                 }.match, // Directly access the match field
+  //                 "$$title", // Default to original if no match
+  //               ],
+  //             },
+  //           },
+  //         },
+  //       },
+  //     },
+  //   },
+  //   {
+  //     $addFields: {
+  //       sortedTitles: {
+  //         $map: {
+  //           input: {
+  //             $sortArray: {
+  //               input: "$normalizedTitles",
+  //               sortBy: { normalized: 1 },
+  //             },
+  //           },
+  //           as: "title",
+  //           in: "$$title.original", // Keep original title for output
+  //         },
+  //       },
+  //     },
+  //   },
+  //   {
+  //     $project: {
+  //       branch: 1,
+  //       name: 1,
+  //       titles: "$sortedTitles", // Replace titles with sorted versions
+  //     },
+  //   },
+  //   {
+  //     $sort: {
+  //       branch: 1, // Sort branches alphabetically
+  //       name: 1, // Sort names alphabetically
+  //     },
+  //   },
+  // ]);
+
   const results = await Question.aggregate([
     {
       $group: {
-        _id: { branch: "$branch", name: "$name" }, // Group by branch and name
-        titles: { $addToSet: "$title" }, // Collect unique titles
+        _id: { branch: "$branch", name: "$name" },
+        titles: { $addToSet: "$title" },
       },
     },
     {
       $project: {
-        _id: 0,
         branch: "$_id.branch",
         name: "$_id.name",
         normalizedTitles: {
@@ -299,16 +363,31 @@ async function getAllTitles() {
             as: "title",
             in: {
               original: "$$title",
-              normalized: {
-                $ifNull: [
-                  {
-                    $regexFind: {
-                      input: "$$title",
-                      regex: /^[^a-zA-Z]*(.+)/, // Match and capture meaningful part
+              numberPrefix: {
+                $convert: {
+                  input: {
+                    $let: {
+                      vars: {
+                        match: {
+                          $regexFind: {
+                            input: "$$title",
+                            regex: /^\d+(\.\d+)?/,
+                          },
+                        },
+                      },
+                      in: {
+                        $cond: {
+                          if: "$$match",
+                          then: "$$match.match",
+                          else: null,
+                        },
+                      },
                     },
-                  }.match, // Directly access the match field
-                  "$$title", // Default to original if no match
-                ],
+                  },
+                  to: "double",
+                  onError: null,
+                  onNull: null,
+                },
               },
             },
           },
@@ -322,11 +401,14 @@ async function getAllTitles() {
             input: {
               $sortArray: {
                 input: "$normalizedTitles",
-                sortBy: { normalized: 1 },
+                sortBy: {
+                  numberPrefix: 1,
+                  original: 1, // fallback for non-numbered
+                },
               },
             },
             as: "title",
-            in: "$$title.original", // Keep original title for output
+            in: "$$title.original",
           },
         },
       },
@@ -335,13 +417,13 @@ async function getAllTitles() {
       $project: {
         branch: 1,
         name: 1,
-        titles: "$sortedTitles", // Replace titles with sorted versions
+        titles: "$sortedTitles",
       },
     },
     {
       $sort: {
-        branch: 1, // Sort branches alphabetically
-        name: 1, // Sort names alphabetically
+        branch: 1,
+        name: 1,
       },
     },
   ]);
@@ -407,6 +489,9 @@ async function getAllTitles() {
     },
   ]);
 
+  console.log("this is results");
+  console.log(results);
+  console.log(categories);
   return { results, categories };
 }
 

@@ -42,6 +42,7 @@ const bonafideRoutes = require("./admin/routes/bonafide.routes.js");
 const feeConcessionRoutes = require("./admin/routes/feeConcession.routes.js");
 const notificationRoutes = require("./admin/routes/notification.routes.js");
 const StudentMaster = require("./admin/models/studentMaster.js");
+const BulkDelete = require("./admin/routes/bulkdelete.routes.js");
 
 dotenv.config();
 
@@ -165,6 +166,7 @@ app.use("/api/fee-receipts", feeRoutes);
 app.use("/api/bonafide", bonafideRoutes);
 app.use("/api/feeConcession", feeConcessionRoutes);
 app.use("/api/notification", notificationRoutes);
+app.use("/api/admin/leave/bulk-delete", BulkDelete);
 
 const connectDB = async () => {
   try {

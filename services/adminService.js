@@ -45,7 +45,9 @@ async function getStaffs() {
 }
 
 async function getStudents() {
-  return await Student.find().select("_id registerNo name level");
+  return await Student.find({ archive: false }).select(
+    "_id registerNo name level"
+  );
 }
 
 async function getStudentById(id) {
