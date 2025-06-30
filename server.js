@@ -183,9 +183,6 @@ const connectDB = async () => {
 
 connectDB();
 
-// const ParentsFormField = require("./admin/models/parentsFormField.js");
-// const AdminFormField = require("./admin/models/adminFormField.js");
-
 // const parentsUpdates = [
 //   { _id: "68071e6e64e0dbcbf760d572", refer: "name" },
 //   { _id: "68071e6e64e0dbcbf760d573", refer: "dob" },
