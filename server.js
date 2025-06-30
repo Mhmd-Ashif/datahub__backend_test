@@ -221,24 +221,24 @@ connectDB();
 //   { _id: "68071e6e64e0dbcbf760d56f", refer: "bankBranch" },
 // ];
 
-mongoose.connection.once("open", async () => {
-  console.log("MongoDB connected. Starting updates...");
+// mongoose.connection.once("open", async () => {
+//   console.log("MongoDB connected. Starting updates...");
 
-  // Update all StudentMaster documents to add siblings array if not present
-  try {
-    const updateResult = await StaffDetailsQuestion.updateMany(
-      { questionNo: { $exists: false } },
-      { $set: { questionNo: 0 } }
-    );
-    console.log(
-      `StudentMaster updated with siblings: ${updateResult.modifiedCount} documents modified.`
-    );
-  } catch (err) {
-    console.error("Error during update:", err);
-  } finally {
-    mongoose.connection.close();
-  }
-});
+//   // Update all StudentMaster documents to add siblings array if not present
+//   try {
+//     const updateResult = await StaffDetailsQuestion.updateMany(
+//       { questionNo: { $exists: false } },
+//       { $set: { questionNo: 0 } }
+//     );
+//     console.log(
+//       `StudentMaster updated with siblings: ${updateResult.modifiedCount} documents modified.`
+//     );
+//   } catch (err) {
+//     console.error("Error during update:", err);
+//   } finally {
+//     mongoose.connection.close();
+//   }
+// });
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
