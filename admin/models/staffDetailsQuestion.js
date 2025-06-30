@@ -7,6 +7,7 @@ const StaffDetailsQuestionSchema = new mongoose.Schema({
     enum: ["text", "boolean", "multiple"], // supports more types later
     required: true,
   },
+  options: [],
   questionNo: Number,
 });
 

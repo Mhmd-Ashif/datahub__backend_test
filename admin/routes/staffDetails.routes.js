@@ -73,4 +73,14 @@ router.get("/staff-details-questions", async (req, res) => {
   }
 });
 
+router.post("/create", async (req, res) => {
+  try {
+    const questions = await StaffDetailsQuestion.create(req.body);
+    res.json(questions);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to create question" });
+  }
+});
+
 module.exports = router;
