@@ -194,7 +194,9 @@ exports.getStudentMaster = async (req, res) => {
 exports.getStudent = async (req, res) => {
   try {
     const { id } = req.params;
-    const student = await StudentMaster.findOne({ studentId: id });
+    const student = await StudentMaster.findOne({ studentId: id }).select(
+      "-feeAmount"
+    );
     if (!student) return res.status(404).json({ message: "Student not found" });
 
     res.json(student);
