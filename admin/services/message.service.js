@@ -1,6 +1,6 @@
 const { Student } = require("../../models/models");
 
-exports.sendMessage = async (studentId, fromId, fromRole, msg) => {
+exports.sendMessage = async (studentId, fromId, fromRole, msg, seenBy) => {
   const student = await Student.findById(studentId);
   if (!student) throw new Error("Student not found");
 
@@ -8,6 +8,7 @@ exports.sendMessage = async (studentId, fromId, fromRole, msg) => {
     fromId,
     fromRole,
     msg,
+    seenBy,
   });
 
   await student.save();

@@ -54,6 +54,7 @@ const messageSchema = new mongoose.Schema({
     required: true,
   },
   fromId: { type: mongoose.Schema.Types.ObjectId, ref: "Staff" },
+  seenBy: [{ type: mongoose.Schema.Types.ObjectId }],
   msg: { type: String, required: true },
   createdAt: { type: Date, default: Date.now },
 });
