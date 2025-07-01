@@ -40,7 +40,7 @@ async function deleteStaff(staffId) {
 async function getStaffs() {
   return await Staff.find().populate({
     path: "students",
-    select: "_id registerNo name level",
+    select: "_id registerNo name level archive",
   });
 }
 
