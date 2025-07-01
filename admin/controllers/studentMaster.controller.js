@@ -1,6 +1,7 @@
 const { Student } = require("../../models/models");
 const StudentMaster = require("../models/studentMaster");
 const crypto = require("crypto");
+const StudentService = require("../../services/studentService");
 
 // Utility to get next registerNo
 const getNextRegisterNo = async () => {
@@ -118,6 +119,7 @@ exports.markStudentAsExit = async (req, res) => {
   try {
     const { id } = req.params;
     const { dateOfExit } = req.body;
+    console.log(id, "------------Master ID--------------");
 
     // Find the main student record
     const studentMaster = await StudentMaster.findById(id);
@@ -126,6 +128,7 @@ exports.markStudentAsExit = async (req, res) => {
     }
 
     const { studentId } = studentMaster;
+    console.log(studentId, "-----------------Datahub Id-----------");
 
     // Update the StudentMaster record
     const updatedMaster = await StudentMaster.findByIdAndUpdate(
@@ -138,11 +141,12 @@ exports.markStudentAsExit = async (req, res) => {
     );
 
     // Archive corresponding Student record
-    await Student.findByIdAndUpdate(
-      studentId,
-      { archive: true },
-      { new: true }
-    );
+    await StudentService.studentDelete(studentId);
+    // await Student.findByIdAndUpdate(
+    //   studentId,
+    //   { archive: true },
+    //   { new: true }
+    // );
 
     res.json(updatedMaster);
   } catch (error) {
@@ -194,7 +198,9 @@ exports.getStudentMaster = async (req, res) => {
 exports.getStudent = async (req, res) => {
   try {
     const { id } = req.params;
-    const student = await StudentMaster.findOne({ studentId: id });
+    const student = await StudentMaster.findOne({ studentId: id }).select(
+      "-feeAmount"
+    );
     if (!student) return res.status(404).json({ message: "Student not found" });
 
     res.json(student);
