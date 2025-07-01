@@ -86,6 +86,10 @@ async function loginStudents(registerNo, password) {
   console.log("kk");
   const student = await Student.findOne({ registerNo });
 
+  if (student.archive) {
+    return "Not Allowed to Access!";
+  }
+
   if (student) {
     const decryptedPassword = decrypt(student.password, SECRET_KEY);
     if (password === decryptedPassword) {

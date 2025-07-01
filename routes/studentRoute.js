@@ -70,6 +70,24 @@ router.get("/:studentId/profile-pic", async (req, res) => {
   }
 });
 
+router.get("/is-active/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+    const student = await Student.findOne({ _id: id });
+    if (student.archive) {
+      res.status(200).json({ message: "inactive" });
+    } else {
+      res.status(200).json({ message: "active" });
+    }
+  } catch (error) {
+    console.error("Error checking student active:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+});
+
 // Upload or update profile picture
 router.post(
   "/upload-profile/:id",

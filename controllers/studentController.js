@@ -39,6 +39,10 @@ exports.loginStudent = async (req, res) => {
     const { registerNo, password } = req.body;
     const student = await studentService.loginStudents(registerNo, password);
 
+    if (student === "Not Allowed to Access!") {
+      return res.status(401).json({ message: "Not Allowed to Access!" });
+    }
+
     if (!student) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
