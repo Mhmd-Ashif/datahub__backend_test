@@ -183,29 +183,6 @@ const connectDB = async () => {
 
 connectDB();
 
-// const parentsUpdates = [
-//   { _id: "68071e6e64e0dbcbf760d572", refer: "name" },
-//   { _id: "68071e6e64e0dbcbf760d573", refer: "dob" },
-//   { _id: "68071e6e64e0dbcbf760d574", refer: "sex" },
-//   { _id: "68071e6e64e0dbcbf760d575", refer: "bloodGroup" },
-//   { _id: "68071e6e64e0dbcbf760d576", refer: "motherTongue" },
-//   { _id: "68071e6e64e0dbcbf760d577", refer: "caste" },
-//   { _id: "68071e6e64e0dbcbf760d578", refer: "otherCaste" },
-//   { _id: "68071e6e64e0dbcbf760d579", refer: "fathersName" },
-//   { _id: "68071e6e64e0dbcbf760d57a", refer: "fathersOccupation" },
-//   { _id: "68071e6e64e0dbcbf760d57b", refer: "mobileNo1" },
-//   { _id: "68071e6e64e0dbcbf760d57c", refer: "mothersName" },
-//   { _id: "68071e6e64e0dbcbf760d57d", refer: "NA" },
-//   { _id: "68071e6e64e0dbcbf760d57e", refer: "mobileNo2" },
-//   { _id: "68071e6e64e0dbcbf760d57f", refer: "whatsappNumberPreference" },
-//   { _id: "68071e6e64e0dbcbf760d580", refer: "email" },
-//   { _id: "68071e6e64e0dbcbf760d581", refer: "address" },
-//   { _id: "68071e6e64e0dbcbf760d582", refer: "emergencyContactNumber" },
-//   { _id: "68071e6e64e0dbcbf760d584", refer: "medicinesInUse" },
-//   { _id: "68071e6e64e0dbcbf760d585", refer: "previousSchools" },
-//   { _id: "68071e6e64e0dbcbf760d586", refer: "specialTalents" },
-// ];
-
 // const adminUpdates = [
 //   { _id: "68071e6e64e0dbcbf760d564", refer: "aadharNo" },
 //   { _id: "68071e6e64e0dbcbf760d565", refer: "rationCardNo" },
