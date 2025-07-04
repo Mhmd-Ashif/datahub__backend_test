@@ -17,7 +17,7 @@ const StudentLeaveSchema = new mongoose.Schema(
     to: Date,
     reason: {
       type: String,
-      enum: ["not feeling well", "out of station", "family function", "other"],
+      enum: ["Not feeling well", "Out of station", "Family function", "Other"],
       required: true,
     },
     otherReason: String,
