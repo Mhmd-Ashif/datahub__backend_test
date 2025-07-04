@@ -730,6 +730,93 @@ const HomeProgramSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// const TemplateCaseRecordSchema = new mongoose.Schema(
+//   {
+//     studentReference: {
+//       type: mongoose.Schema.Types.ObjectId,
+//       ref: "Student",
+//       unique: true,
+//       required: true,
+//     },
+//     date: {
+//       type: Date,
+//       default: Date.now,
+//     },
+//     staffReference: {
+//       type: mongoose.Schema.Types.ObjectId,
+//       required: true,
+//       refPath: "staffType",
+//     },
+//     staffType: {
+//       type: String,
+//       required: true,
+//       enum: ["Staff", "Admin"],
+//     },
+//     answers: [
+//       {
+//         questionId: {
+//           type: mongoose.Schema.Types.ObjectId,
+//           ref: "Question",
+//           required: true,
+//         },
+//         answer: {
+//           type: String,
+//           required: true,
+//         },
+//         color: {
+//           type: String,
+//         },
+//         reason: {
+//           type: String,
+//         },
+//       },
+//     ],
+//   },
+//   { timestamps: true }
+// );
+
+// const SpeechLanguageProfileSchema = new mongoose.Schema(
+//   {
+//     studentReference: {
+//       type: mongoose.Schema.Types.ObjectId,
+//       ref: "Student",
+//       unique: true,
+//       required: true,
+//     },
+//     date: {
+//       type: Date,
+//       default: Date.now,
+//     },
+//     staffReference: {
+//       type: mongoose.Schema.Types.ObjectId,
+//       required: true,
+//       refPath: "staffType",
+//     },
+//     staffType: {
+//       type: String,
+//       required: true,
+//       enum: ["Staff", "Admin"],
+//     },
+//     answers: [
+//       {
+//         questionId: {
+//           type: mongoose.Schema.Types.ObjectId,
+//           ref: "Question",
+//           required: true,
+//         },
+//         answer: {
+//           type: String,
+//           required: true,
+//         },
+//         color: {
+//           type: String,
+//         },
+//       },
+//     ],
+//   },
+//   { timestamps: true }
+// );
+
 const TemplateCaseRecordSchema = new mongoose.Schema(
   {
     studentReference: {
@@ -760,7 +847,7 @@ const TemplateCaseRecordSchema = new mongoose.Schema(
           required: true,
         },
         answer: {
-          type: String,
+          type: mongoose.Schema.Types.Mixed,
           required: true,
         },
         color: {
@@ -805,7 +892,7 @@ const SpeechLanguageProfileSchema = new mongoose.Schema(
           required: true,
         },
         answer: {
-          type: String,
+          type: mongoose.Schema.Types.Mixed,
           required: true,
         },
         color: {

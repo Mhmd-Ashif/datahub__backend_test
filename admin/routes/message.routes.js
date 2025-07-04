@@ -31,3 +31,8 @@ router.put("/:userType/:userId/:studentId/seen", async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
+
+router.post(
+  "/last-seen-status",
+  controller.wasLastNonStudentMessageSeenByStudent
+);

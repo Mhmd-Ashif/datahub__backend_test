@@ -163,3 +163,41 @@ exports.markLastMessageSeen = async (userType, userId, studentId) => {
 
   return { success: true };
 };
+
+exports.wasLastNonStudentMessageSeenByStudent = async (req, res) => {
+  const { studentId } = req.body;
+
+  try {
+    const student = await Student.findById(studentId);
+    if (!student) return res.status(404).json({ error: "Student not found" });
+
+    const messages = student.messages || [];
+    if (!messages.length) {
+      return res.json({ seenByStudent: true, message: "No messages found" });
+    }
+
+    // Find last message not sent by the student
+    const lastNonStudentMsg = [...messages]
+      .reverse()
+      .find((msg) => msg.fromRole !== "student");
+
+    if (!lastNonStudentMsg) {
+      return res.json({
+        seenByStudent: true,
+        message: "No external messages found",
+      });
+    }
+
+    const seenByStudent = lastNonStudentMsg.seenBy?.some(
+      (id) => id.toString() === studentId.toString()
+    );
+
+    return res.json({
+      seenByStudent: !!seenByStudent,
+      lastMessageId: lastNonStudentMsg._id,
+      lastMessageFromRole: lastNonStudentMsg.fromRole,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+};
