@@ -142,18 +142,140 @@ exports.getMessages = async (req, res) => {
 //     date.getFullYear() === today.getFullYear()
 //   );
 // }
+// exports.getMessagesForUser = async (userType, userId) => {
+//   let students;
+
+//   if (userType === "admin") {
+//     students = await Student.find({}).select("name messages");
+//   } else if (userType === "staff") {
+//     const staff = await Staff.findById(userId).select("students");
+//     if (!staff) throw new Error("Staff not found");
+
+//     students = await Student.find({ _id: { $in: staff.students } }).select(
+//       "name messages"
+//     );
+//   } else {
+//     throw new Error("Invalid user type");
+//   }
+
+//   const response = [];
+//   let totalUnreadStudents = 0;
+
+//   // Step 1: Collect all unique fromIds (admin or staff)
+//   const senderIdSet = new Set();
+//   for (const student of students) {
+//     for (const msg of student.messages) {
+//       if (
+//         (msg.fromRole === "staff" || msg.fromRole === "admin") &&
+//         msg.fromId
+//       ) {
+//         senderIdSet.add(msg.fromId.toString());
+//       }
+//     }
+//   }
+
+//   // Step 2: Fetch names from Staff model
+//   const staffList = await Staff.find({
+//     _id: { $in: Array.from(senderIdSet) },
+//   }).select("userName");
+//   const staffMap = new Map(
+//     staffList.map((s) => [s._id.toString(), s.userName])
+//   );
+
+//   // Step 3: Identify IDs not found in Staff and look them up in Admin model
+//   const foundStaffIds = new Set(staffList.map((s) => s._id.toString()));
+//   const missingFromStaff = Array.from(senderIdSet).filter(
+//     (id) => !foundStaffIds.has(id)
+//   );
+
+//   const adminList = await Admin.find({ _id: { $in: missingFromStaff } }).select(
+//     "userName"
+//   );
+//   const adminMap = new Map(
+//     adminList.map((a) => [a._id.toString(), a.userName])
+//   );
+
+//   // Step 4: Merge both maps
+//   const senderNameMap = new Map([...staffMap, ...adminMap]);
+
+//   // Step 5: Process each student
+//   for (const student of students) {
+//     const messages = student.messages || [];
+
+//     // Sort messages by createdAt
+//     messages.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+//     const lastMessage = messages[messages.length - 1];
+//     const lastMessageDate = lastMessage?.createdAt
+//       ? new Date(lastMessage.createdAt)
+//       : null;
+
+//     const isUnread =
+//       lastMessage &&
+//       !lastMessage.seenBy?.some((id) => id.toString() === userId.toString());
+
+//     if (isUnread) totalUnreadStudents++;
+
+//     // Enhance each message with sender name
+//     const enrichedMessages = messages.map((msg) => {
+//       let name = "student";
+//       if (msg.fromId) {
+//         name =
+//           senderNameMap.get(msg.fromId.toString()) || msg.fromRole || "unknown";
+//       }
+
+//       return {
+//         ...(msg.toObject?.() || msg),
+//         name,
+//       };
+//     });
+
+//     response.push({
+//       studentId: student._id,
+//       studentName: student.name,
+//       lastMessageDate: lastMessageDate
+//         ? isToday(lastMessageDate)
+//           ? "Today"
+//           : lastMessageDate.toISOString()
+//         : null,
+//       isSeen: !isUnread,
+//       messages: enrichedMessages,
+//     });
+//   }
+
+//   // Step 6: Sort by lastMessageDate descending
+//   response.sort((a, b) => {
+//     const aDate =
+//       a.lastMessageDate === "Today"
+//         ? new Date()
+//         : new Date(a.lastMessageDate || 0);
+//     const bDate =
+//       b.lastMessageDate === "Today"
+//         ? new Date()
+//         : new Date(b.lastMessageDate || 0);
+//     return bDate - aDate;
+//   });
+
+//   return {
+//     totalUnreadStudents,
+//     students: response,
+//   };
+// };
 exports.getMessagesForUser = async (userType, userId) => {
   let students;
 
   if (userType === "admin") {
-    students = await Student.find({}).select("name messages");
+    students = await Student.find({ archive: { $ne: true } }).select(
+      "name messages"
+    );
   } else if (userType === "staff") {
     const staff = await Staff.findById(userId).select("students");
     if (!staff) throw new Error("Staff not found");
 
-    students = await Student.find({ _id: { $in: staff.students } }).select(
-      "name messages"
-    );
+    students = await Student.find({
+      _id: { $in: staff.students },
+      archive: { $ne: true },
+    }).select("name messages");
   } else {
     throw new Error("Invalid user type");
   }
