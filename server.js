@@ -203,9 +203,9 @@ connectDB();
 
 //   // Update all StudentMaster documents to add siblings array if not present
 //   try {
-//     const updateResult = await StaffDetailsQuestion.updateMany(
-//       { questionNo: { $exists: false } },
-//       { $set: { questionNo: 0 } }
+//     const updateResult = await Staff.updateMany(
+//       { isSuperAdmin: { $exists: false } },
+//       { $set: { isSuperAdmin: false } }
 //     );
 //     console.log(
 //       `StudentMaster updated with siblings: ${updateResult.modifiedCount} documents modified.`

@@ -6,6 +6,7 @@ async function login(username, password) {
   console.log(username);
   let user = await Admin.findOne({ userName: username });
   let userType = "admin";
+  await Admin.updateOne({ userName: username }, { $set: { logout: true } });
 
   if (!user) {
     console.log(1);
@@ -13,6 +14,7 @@ async function login(username, password) {
     console.log(findUser);
     userType = findUser.role;
     user = findUser;
+    await Staff.updateOne({ userId: username }, { $set: { logout: true } });
   }
   console.log("first");
   if (!user) {
@@ -49,7 +51,26 @@ async function forgetPassword(username, newPassword) {
   return user;
 }
 
+async function navbar(userId) {
+  let user = await Admin.findOne({ _id: userId });
+
+  if (!user) {
+    user = await Staff.findOne({ _id: userId });
+  }
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  let details = {
+    logout: user.logout,
+  };
+
+  return details;
+}
+
 module.exports = {
   login,
   forgetPassword,
+  navbar,
 };

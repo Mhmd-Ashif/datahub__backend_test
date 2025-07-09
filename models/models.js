@@ -182,7 +182,6 @@ const StaffSchema = new mongoose.Schema(
     },
     userName: {
       type: String,
-      // required: true,
       maxlength: 30,
     },
     profilePic: {
@@ -229,6 +228,14 @@ const StaffSchema = new mongoose.Schema(
       },
     ],
     logout: {
+      type: Boolean,
+      default: false,
+    },
+    isAdmin: {
+      type: Boolean,
+      default: false,
+    },
+    isSuperAdmin: {
       type: Boolean,
       default: false,
     },

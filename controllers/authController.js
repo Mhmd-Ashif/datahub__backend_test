@@ -23,7 +23,18 @@ async function forgetPassword(req, res) {
   }
 }
 
+async function navbar(req, res) {
+  try {
+    const userId = req.params.userId;
+    const result = await authService.navbar(userId);
+    res.json({ message: "Details fetched for navbar", result });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+}
+
 module.exports = {
   login,
   forgetPassword,
+  navbar,
 };
