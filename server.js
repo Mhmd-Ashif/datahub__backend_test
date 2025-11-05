@@ -43,6 +43,7 @@ const feeConcessionRoutes = require("./admin/routes/feeConcession.routes.js");
 const notificationRoutes = require("./admin/routes/notification.routes.js");
 const StudentMaster = require("./admin/models/studentMaster.js");
 const BulkDelete = require("./admin/routes/bulkdelete.routes.js");
+const StudentBasicDetailsRoute = require("./admin/routes/basicDetails.routes.js");
 
 dotenv.config();
 
