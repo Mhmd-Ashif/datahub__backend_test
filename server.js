@@ -168,6 +168,8 @@ app.use("/api/feeConcession", feeConcessionRoutes);
 app.use("/api/notification", notificationRoutes);
 app.use("/api/admin/leave/bulk-delete", BulkDelete);
 
+app.use("/api/student-basic-details", StudentBasicDetailsRoute);
+
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI, {
@@ -183,32 +185,23 @@ const connectDB = async () => {
 
 connectDB();
 
-// const adminUpdates = [
-//   { _id: "68071e6e64e0dbcbf760d564", refer: "aadharNo" },
-//   { _id: "68071e6e64e0dbcbf760d565", refer: "rationCardNo" },
-//   { _id: "68071e6e64e0dbcbf760d566", refer: "tncmhisNo" },
-//   { _id: "68071e6e64e0dbcbf760d567", refer: "pdBookNo" },
-//   { _id: "68071e6e64e0dbcbf760d568", refer: "typeOfDisabilityInBook" },
-//   { _id: "68071e6e64e0dbcbf760d569", refer: "percentOfDisability" },
-//   { _id: "68071e6e64e0dbcbf760d56a", refer: "disabilityGrantRegNo" },
-//   { _id: "68071e6e64e0dbcbf760d56b", refer: "udidNo" },
-//   { _id: "68071e6e64e0dbcbf760d56c", refer: "udidValidityTill" },
-//   { _id: "68071e6e64e0dbcbf760d56d", refer: "bankAccountNo" },
-//   { _id: "68071e6e64e0dbcbf760d56e", refer: "bankAndBranch" },
-//   { _id: "68071e6e64e0dbcbf760d56f", refer: "bankBranch" },
-// ];
-
 // mongoose.connection.once("open", async () => {
 //   console.log("MongoDB connected. Starting updates...");
 
-//   // Update all StudentMaster documents to add siblings array if not present
 //   try {
-//     const updateResult = await Staff.updateMany(
-//       { isSuperAdmin: { $exists: false } },
-//       { $set: { isSuperAdmin: false } }
-//     );
+//     const StudentBasicDetails = mongoose.model("StudentBasicDetails");
+
+//     const updatedQuestions = questions.map((q) => ({
+//       ...q,
+//       referenceField: q.referenceId, // copy referenceId to referenceField
+//     }));
+
+//     // Insert all questions
+
+//     await StudentBasicDetails.insertMany(updatedQuestions);
+
 //     console.log(
-//       `StudentMaster updated with siblings: ${updateResult.modifiedCount} documents modified.`
+//       `Successfully inserted ${questions.length} questions into StudentBasicDetails collection`
 //     );
 //   } catch (err) {
 //     console.error("Error during update:", err);

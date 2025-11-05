@@ -144,6 +144,10 @@ const StudentSchema = new mongoose.Schema(
     ],
     archive: { type: Boolean },
     messages: [messageSchema],
+    basicDetails: {
+      type: Array,
+      default: [],
+    },
   },
   { timestamps: true }
 );
