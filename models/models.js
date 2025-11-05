@@ -68,7 +68,7 @@ const StudentSchema = new mongoose.Schema(
     phone: { type: Number, required: true, maxLength: 10 },
     gender: {
       type: String,
-      enum: ["male", "female"],
+      enum: ["MALE", "FEMALE"],
       required: true,
     },
     profilePic: {
