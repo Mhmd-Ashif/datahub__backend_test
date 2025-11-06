@@ -205,7 +205,68 @@ router.post("/save-progress/:id", async (req, res) => {
   }
 });
 
-// Updated final submission route
+// // Updated final submission route
+// router.post("/final-submit/:id", async (req, res) => {
+//   try {
+//     const form = await AdmissionForm.findById(req.params.id)
+//       .populate("adminAnswers.questionId")
+//       .populate("parentsAnswers.questionId");
+
+//     if (!form) {
+//       return res.status(404).json({ error: "Admission form not found" });
+//     }
+
+//     if (form.status !== "parents completed") {
+//       return res.status(400).json({ error: "Parents section not completed" });
+//     }
+
+//     // Combine all answers and map to student master fields using 'refer'
+//     const studentData = {};
+
+//     // Process admin answers
+//     form.adminAnswers.forEach((item) => {
+//       if (item.questionId.refer) {
+//         studentData[item.questionId.refer] = item.answer;
+//       }
+//     });
+
+//     // Process parents answers
+//     form.parentsAnswers.forEach((item) => {
+//       if (item.questionId.refer) {
+//         studentData[item.questionId.refer] = item.answer;
+//       }
+//     });
+
+//     // Add any additional fields from the admission form
+//     if (form.photoUrl) studentData.photoUrl = form.photoUrl;
+//     if (form.siblings && form.siblings.length > 0) {
+//       studentData.siblings = form.siblings;
+//     }
+
+//     // Create the student master record
+//     const studentMaster = await createStudentMaster(studentData);
+
+//     // Update the admission form
+//     const updatedForm = await AdmissionForm.findByIdAndUpdate(
+//       req.params.id,
+//       {
+//         status: "finished",
+//         studentId: studentMaster.studentId,
+//       },
+//       { new: true }
+//     );
+
+//     res.json({
+//       message: "Application completed and student created",
+//       form: updatedForm,
+//       student: studentMaster,
+//     });
+//   } catch (err) {
+//     console.error(err);
+//     res.status(400).json({ error: err.message });
+//   }
+// });
+
 router.post("/final-submit/:id", async (req, res) => {
   try {
     const form = await AdmissionForm.findById(req.params.id)
@@ -222,20 +283,37 @@ router.post("/final-submit/:id", async (req, res) => {
 
     // Combine all answers and map to student master fields using 'refer'
     const studentData = {};
+    let bankName = null;
+    let bankBranch = null;
 
-    // Process admin answers
-    form.adminAnswers.forEach((item) => {
-      if (item.questionId.refer) {
-        studentData[item.questionId.refer] = item.answer;
-      }
-    });
+    // Helper to process answers (used for both admin and parent)
+    const processAnswers = (answers) => {
+      answers.forEach((item) => {
+        if (item?.questionId?.refer) {
+          const refer = item.questionId.refer;
+          const answer = item.answer ?? "";
 
-    // Process parents answers
-    form.parentsAnswers.forEach((item) => {
-      if (item.questionId.refer) {
-        studentData[item.questionId.refer] = item.answer;
-      }
-    });
+          if (refer === "bankName") {
+            bankName = answer;
+          } else if (refer === "bankBranch") {
+            bankBranch = answer;
+          } else {
+            studentData[refer] = answer;
+          }
+        }
+      });
+    };
+
+    // Process both answer sets
+    processAnswers(form.adminAnswers || []);
+    processAnswers(form.parentsAnswers || []);
+
+    // Combine bankName + bankBranch if either is present
+    if (bankName || bankBranch) {
+      studentData.bankAndBranch = [bankName, bankBranch]
+        .filter(Boolean)
+        .join(" - ");
+    }
 
     // Add any additional fields from the admission form
     if (form.photoUrl) studentData.photoUrl = form.photoUrl;

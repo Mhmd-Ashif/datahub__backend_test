@@ -41,7 +41,7 @@ exports.createStudentMaster = async (req, res) => {
       registerNo: "temp", // placeholder, will update later
       password: encryptedPassword,
       phone: Number(studentData.mobileNo1),
-      gender: studentData.sex ? studentData.sex.toLowerCase() : undefined,
+      gender: studentData.sex,
       archive: "false",
       profilePic: studentData.photoUrl || "",
     });
