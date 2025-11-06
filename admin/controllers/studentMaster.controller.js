@@ -141,12 +141,12 @@ exports.markStudentAsExit = async (req, res) => {
     );
 
     // Archive corresponding Student record
-    await StudentService.studentDelete(studentId);
-    // await Student.findByIdAndUpdate(
-    //   studentId,
-    //   { archive: true },
-    //   { new: true }
-    // );
+    // await StudentService.studentDelete(studentId);
+    await Student.findByIdAndUpdate(
+      studentId,
+      { archive: true },
+      { new: true }
+    );
 
     res.json(updatedMaster);
   } catch (error) {
