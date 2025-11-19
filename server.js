@@ -44,6 +44,7 @@ const notificationRoutes = require("./admin/routes/notification.routes.js");
 const StudentMaster = require("./admin/models/studentMaster.js");
 const BulkDelete = require("./admin/routes/bulkdelete.routes.js");
 const StudentBasicDetailsRoute = require("./admin/routes/basicDetails.routes.js");
+const donorRoutes = require("./admin/routes/donor.routes.js");
 
 dotenv.config();
 
@@ -170,6 +171,7 @@ app.use("/api/notification", notificationRoutes);
 app.use("/api/admin/leave/bulk-delete", BulkDelete);
 
 app.use("/api/student-basic-details", StudentBasicDetailsRoute);
+app.use("/api/donor", donorRoutes);
 
 const connectDB = async () => {
   try {
