@@ -13,7 +13,6 @@ const donorSchema = new mongoose.Schema(
     paymentMode: {
       type: String,
       enum: ["Cash", "Net Banking", "Cheque"],
-      required: true,
     },
     bank: { type: String },
     branch: { type: String },
