@@ -1,11 +1,34 @@
 const Fee = require("../models/fee");
 
 // Generate auto-incremented receipt number based on academic year
+// const generateReceiptNo = async () => {
+//   const currentYear = new Date().getFullYear();
+//   const academicYear = `${currentYear}-${currentYear + 1}`;
+//   const count = (await Fee.countDocuments({})) + 1;
+//   const padded = String(count).padStart(4, "0");
+//   return `${padded}//${academicYear}`;
+// };
 const generateReceiptNo = async () => {
-  const currentYear = new Date().getFullYear();
-  const academicYear = `${currentYear}-${currentYear + 1}`;
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth(); // 0 = Jan, 3 = April
+
+  let startYear, endYear;
+
+  if (month >= 3) {
+    // April to December
+    startYear = year;
+    endYear = year + 1;
+  } else {
+    // January to March
+    startYear = year - 1;
+    endYear = year;
+  }
+
+  const academicYear = `${startYear}-${endYear}`;
   const count = (await Fee.countDocuments({})) + 1;
   const padded = String(count).padStart(4, "0");
+
   return `${padded}//${academicYear}`;
 };
 
