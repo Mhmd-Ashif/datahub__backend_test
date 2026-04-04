@@ -1,4 +1,5 @@
 const studentService = require("../services/studentService");
+const consolidatedAssessmentService = require("../services/consolidatedAssessmentService");
 
 exports.createStudent = async (req, res) => {
   try {
@@ -144,6 +145,26 @@ exports.getAllAssessments = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+exports.getConsolidatedAssessment = async (req, res) => {
+  const { studentId } = req.params;
+  const { module, assessmentType, customName } = req.query;
+  try {
+    if (!module || !assessmentType) {
+      return res.status(400).json({
+        message: "Query params module and assessmentType are required",
+      });
+    }
+    const report = await consolidatedAssessmentService.buildConsolidatedReport(
+      studentId,
+      { module, assessmentType, customName }
+    );
+    res.status(200).json({ message: report });
+  } catch (error) {
+    const status = error.status || 500;
+    res.status(status).json({ message: error.message });
   }
 };
 

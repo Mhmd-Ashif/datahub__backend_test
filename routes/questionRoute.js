@@ -22,6 +22,10 @@ router.get(
   "/physiotherapyquestions",
   questionController.getPhysioTherapyQuestions
 );
+router.get(
+  "/physiotherapy-names",
+  questionController.getPhysiotherapyCategoryNames
+);
 router.get("/templatecase", questionController.getTemplateCaseQuestions);
 router.get("/speechlanguage", questionController.getSpeechLanguageQuestions);
 router.get("/customquestions/:name", questionController.getCustomQuestions);

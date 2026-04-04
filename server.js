@@ -91,7 +91,7 @@ app.use("/api/students", studentRoutes);
 
 app.use(
   "/api/overview/:studentId",
-  studentOverviewController.getStudentOverview
+  studentOverviewController.getStudentOverview,
 );
 
 app.get("/load", async (req, res) => {
