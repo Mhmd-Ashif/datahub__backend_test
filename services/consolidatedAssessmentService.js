@@ -304,7 +304,87 @@ function resolveModel(module, assessmentType) {
   return ASSESSMENT_MODEL_BY_TYPE[assessmentType];
 }
 
-async function buildConsolidatedReport(studentId, { module, assessmentType, customName }) {
+function startOfDay(date) {
+  const d = new Date(date.getTime());
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+function endOfDay(date) {
+  const d = new Date(date.getTime());
+  d.setHours(23, 59, 59, 999);
+  return d;
+}
+
+/** Accepts YYYY-MM-DD, dd/mm/yy, dd/mm/yyyy, or ISO timestamp. */
+function parseDateParam(s) {
+  if (s == null || String(s).trim() === "") return null;
+  const raw = String(s).trim();
+  const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) {
+    const y = parseInt(iso[1], 10);
+    const m = parseInt(iso[2], 10) - 1;
+    const da = parseInt(iso[3], 10);
+    const dt = new Date(y, m, da);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  const dmy = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+  if (dmy) {
+    const da = parseInt(dmy[1], 10);
+    const m = parseInt(dmy[2], 10) - 1;
+    let y = parseInt(dmy[3], 10);
+    if (dmy[3].length === 2) y = 2000 + y;
+    const dt = new Date(y, m, da);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  const t = Date.parse(raw);
+  if (!isNaN(t)) return new Date(t);
+  return null;
+}
+
+function filterAssessmentsByDateRange(assessments, fromRaw, toRaw) {
+  const fromD = parseDateParam(fromRaw);
+  const toD = parseDateParam(toRaw);
+  const hasFrom = fromRaw != null && String(fromRaw).trim() !== "";
+  const hasTo = toRaw != null && String(toRaw).trim() !== "";
+
+  if (hasFrom && !fromD) {
+    const err = new Error("Invalid From date. Use dd/mm/yy or YYYY-MM-DD.");
+    err.status = 400;
+    throw err;
+  }
+  if (hasTo && !toD) {
+    const err = new Error("Invalid To date. Use dd/mm/yy or YYYY-MM-DD.");
+    err.status = 400;
+    throw err;
+  }
+
+  const fromB = fromD ? startOfDay(fromD) : null;
+  const toB = toD ? endOfDay(toD) : null;
+
+  if (fromB && toB && fromB > toB) {
+    const err = new Error("From date must be on or before To date.");
+    err.status = 400;
+    throw err;
+  }
+
+  if (!fromB && !toB) return assessments;
+
+  return assessments.filter((a) => {
+    const raw = a.date ?? a.createdAt;
+    if (!raw) return false;
+    const d = new Date(raw);
+    if (isNaN(d.getTime())) return false;
+    if (fromB && d < fromB) return false;
+    if (toB && d > toB) return false;
+    return true;
+  });
+}
+
+async function buildConsolidatedReport(
+  studentId,
+  { module, assessmentType, customName, dateFrom, dateTo }
+) {
   const questions = await loadTemplateQuestions({
     module,
     assessmentType,
@@ -322,6 +402,8 @@ async function buildConsolidatedReport(studentId, { module, assessmentType, cust
   let assessments = await Model.find({ studentReference: studentId })
     .sort({ date: 1, createdAt: 1 })
     .lean();
+
+  assessments = filterAssessmentsByDateRange(assessments, dateFrom, dateTo);
 
   if (assessmentType === "custom" && templateIdSet.size > 0) {
     assessments = assessments.filter((a) =>

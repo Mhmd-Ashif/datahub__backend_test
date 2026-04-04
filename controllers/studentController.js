@@ -150,7 +150,7 @@ exports.getAllAssessments = async (req, res) => {
 
 exports.getConsolidatedAssessment = async (req, res) => {
   const { studentId } = req.params;
-  const { module, assessmentType, customName } = req.query;
+  const { module, assessmentType, customName, dateFrom, dateTo } = req.query;
   try {
     if (!module || !assessmentType) {
       return res.status(400).json({
@@ -159,12 +159,23 @@ exports.getConsolidatedAssessment = async (req, res) => {
     }
     const report = await consolidatedAssessmentService.buildConsolidatedReport(
       studentId,
-      { module, assessmentType, customName }
+      { module, assessmentType, customName, dateFrom, dateTo }
     );
     res.status(200).json({ message: report });
   } catch (error) {
     const status = error.status || 500;
     res.status(status).json({ message: error.message });
+  }
+};
+
+exports.getStudentConsolidationOptions = async (req, res) => {
+  try {
+    const data = await studentService.getStudentConsolidationOptions(
+      req.params.studentId
+    );
+    res.status(200).json({ message: data });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 

@@ -10,6 +10,10 @@ router.post("/", studentController.createStudent);
 router.get("/", studentController.getStudents);
 
 router.get(
+  "/:studentId/consolidation-options",
+  studentController.getStudentConsolidationOptions
+);
+router.get(
   "/:studentId/consolidated-assessment",
   studentController.getConsolidatedAssessment
 );
