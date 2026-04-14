@@ -7,6 +7,11 @@ const {
   PhysioTherapyAssessment,
   SelfHelpSkillAssessment,
 } = require("../models/models");
+const {
+  dedupeQuestionsById,
+  normalizeAnswerQuestionId,
+  orderQuestionDocsLikeConductDisplay,
+} = require("./assessmentQuestionOrderForConsolidation");
 
 const ASSESSMENT_MODEL_BY_TYPE = {
   primary: PrimaryAssessment,
@@ -306,14 +311,24 @@ function resolveModel(module, assessmentType) {
 
 function startOfDay(date) {
   const d = new Date(date.getTime());
-  d.setHours(0, 0, 0, 0);
+  d.setUTCHours(0, 0, 0, 0);
   return d;
 }
 
 function endOfDay(date) {
   const d = new Date(date.getTime());
-  d.setHours(23, 59, 59, 999);
+  d.setUTCHours(23, 59, 59, 999);
   return d;
+}
+
+/** Get the date portion as YYYY-MM-DD string from a Date object (UTC) */
+function toDateStringUTC(date) {
+  if (!date) return null;
+  const d = new Date(date.getTime());
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const da = String(d.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${da}`;
 }
 
 /** Accepts YYYY-MM-DD, dd/mm/yy, dd/mm/yyyy, or ISO timestamp. */
@@ -325,7 +340,7 @@ function parseDateParam(s) {
     const y = parseInt(iso[1], 10);
     const m = parseInt(iso[2], 10) - 1;
     const da = parseInt(iso[3], 10);
-    const dt = new Date(y, m, da);
+    const dt = new Date(Date.UTC(y, m, da));
     return isNaN(dt.getTime()) ? null : dt;
   }
   const dmy = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
@@ -334,7 +349,7 @@ function parseDateParam(s) {
     const m = parseInt(dmy[2], 10) - 1;
     let y = parseInt(dmy[3], 10);
     if (dmy[3].length === 2) y = 2000 + y;
-    const dt = new Date(y, m, da);
+    const dt = new Date(Date.UTC(y, m, da));
     return isNaN(dt.getTime()) ? null : dt;
   }
   const t = Date.parse(raw);
@@ -385,11 +400,15 @@ async function buildConsolidatedReport(
   studentId,
   { module, assessmentType, customName, dateFrom, dateTo }
 ) {
-  const questions = await loadTemplateQuestions({
+  let questions = await loadTemplateQuestions({
     module,
     assessmentType,
     customName,
   });
+  questions = dedupeQuestionsById(questions);
+  if (module === "assessment") {
+    questions = orderQuestionDocsLikeConductDisplay(questions, assessmentType);
+  }
   const templateIdSet = new Set(questions.map((q) => q._id.toString()));
 
   const Model = resolveModel(module, assessmentType);
@@ -408,7 +427,7 @@ async function buildConsolidatedReport(
   if (assessmentType === "custom" && templateIdSet.size > 0) {
     assessments = assessments.filter((a) =>
       (a.answers || []).some((ans) =>
-        templateIdSet.has(String(ans.questionId))
+        templateIdSet.has(normalizeAnswerQuestionId(ans))
       )
     );
   }
@@ -422,11 +441,11 @@ async function buildConsolidatedReport(
     review: a.review ?? "",
   }));
 
-  const rows = questions.map((q) => {
+  const rowsAll = questions.map((q) => {
     const qid = q._id.toString();
     const cells = assessments.map((assessment) => {
       const matches = (assessment.answers || []).filter(
-        (ans) => String(ans.questionId) === qid
+        (ans) => normalizeAnswerQuestionId(ans) === qid
       );
       return buildCellPayload(q, matches);
     });
@@ -442,6 +461,16 @@ async function buildConsolidatedReport(
       },
       cells,
     };
+  });
+
+  /** Only questions that appear in at least one selected assessment (answer row exists). */
+  const rows = rowsAll.filter((row) => {
+    const qid = row.question._id.toString();
+    return assessments.some((assessment) =>
+      (assessment.answers || []).some(
+        (ans) => normalizeAnswerQuestionId(ans) === qid
+      )
+    );
   });
 
   return {
