@@ -107,7 +107,7 @@ async function resetPwd(id, newPassword) {
   const updatedStudent = await Student.findOneAndUpdate(
     { _id: id },
     { password: encryptedPassword },
-    { new: true }
+    { new: true },
   );
 
   return updatedStudent;
@@ -119,7 +119,7 @@ async function feesUpdate(studentId, date, amount) {
     {
       $push: { fees: { date, amount, amountPaid: true } },
     },
-    { new: true }
+    { new: true },
   );
 }
 
@@ -131,7 +131,7 @@ async function studentUpdate(
   level,
   registerNo,
   gender,
-  newPassword
+  newPassword,
 ) {
   // Step 1: Update StudentMaster if it exists
   const studentMaster = await StudentMaster.findOne({ studentId: id });
@@ -172,7 +172,7 @@ async function studentDelete(id) {
     {
       $set: { archive: !student.archive },
     },
-    { new: true }
+    { new: true },
   );
 }
 
@@ -427,7 +427,7 @@ async function getStudentConsolidationOptions(studentId) {
   const all = (await getAllAssessments(studentId)) || [];
 
   const assessmentBranches = CONSOLIDATION_BRANCH_ORDER.filter((b) =>
-    all.some((a) => a.branch === b)
+    all.some((a) => a.branch === b),
   );
 
   const hasPhysiotherapy = all.some((a) => a.branch === "physiotherapy");
@@ -532,12 +532,19 @@ const updateGrowthAndDevelopment = async (studentId, recordId, growthData) => {
       throw new Error("Student not found");
     }
     const recordIndex = student.growthAndDevelopment.findIndex(
-      (record) => record._id.toString() === recordId
+      (record) => record._id.toString() === recordId,
     );
     if (recordIndex === -1) {
       throw new Error("Growth and development record not found");
     }
-    student.growthAndDevelopment[recordIndex] = growthData;
+
+    // ✅ Only update the data fields, never touch createdAt or _id
+    const existing = student.growthAndDevelopment[recordIndex];
+    existing.weight = growthData.weight;
+    existing.height = growthData.height;
+    existing.medications = growthData.medications;
+    existing.bovelAndSleepHabbits = growthData.bovelAndSleepHabbits;
+
     await student.save();
 
     const notification22 = new Notification({
@@ -566,7 +573,7 @@ const deleteGrowthAndDevelopment = async (studentId, recordId) => {
     }
 
     const recordIndex = student.growthAndDevelopment.findIndex(
-      (record) => record._id.toString() === recordId
+      (record) => record._id.toString() === recordId,
     );
     if (recordIndex === -1) {
       throw new Error("Growth and development record not found");
