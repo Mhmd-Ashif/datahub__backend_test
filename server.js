@@ -45,6 +45,7 @@ const StudentMaster = require("./admin/models/studentMaster.js");
 const BulkDelete = require("./admin/routes/bulkdelete.routes.js");
 const StudentBasicDetailsRoute = require("./admin/routes/basicDetails.routes.js");
 const donorRoutes = require("./admin/routes/donor.routes.js");
+const voucherRoutes = require("./admin/routes/voucher.routes.js");
 
 dotenv.config();
 
@@ -91,7 +92,7 @@ app.use("/api/students", studentRoutes);
 
 app.use(
   "/api/overview/:studentId",
-  studentOverviewController.getStudentOverview
+  studentOverviewController.getStudentOverview,
 );
 
 app.get("/load", async (req, res) => {
@@ -172,6 +173,8 @@ app.use("/api/admin/leave/bulk-delete", BulkDelete);
 
 app.use("/api/student-basic-details", StudentBasicDetailsRoute);
 app.use("/api/donor", donorRoutes);
+
+app.use("/api/vouchers", voucherRoutes);
 
 const connectDB = async () => {
   try {
