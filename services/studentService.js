@@ -13,6 +13,7 @@ const {
   TemplateCaseRecord,
   SpeechLanguageProfile,
   HomeProgram,
+  Question,
 } = require("../models/models");
 const StudentMaster = require("../admin/models/studentMaster");
 
@@ -608,6 +609,7 @@ module.exports = {
   studentDelete,
   getIndividualStudent,
   getAllAssessments,
+  getStudentConsolidationOptions,
   getUserStudents,
   createGrowthAndDevelopment,
   updateGrowthAndDevelopment,

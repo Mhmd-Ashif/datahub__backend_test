@@ -102,6 +102,15 @@ exports.getPhysioTherapyQuestions = async (req, res) => {
   }
 };
 
+exports.getPhysiotherapyCategoryNames = async (req, res) => {
+  try {
+    const names = await questionService.getPhysiotherapyCategoryNames();
+    res.status(200).json(names);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 exports.getIndividualQuestion = async (req, res) => {
   try {
     const indQuestion = await questionService.getIndividualQ(

@@ -9,6 +9,15 @@ const { Student } = require("../models/models");
 router.post("/", studentController.createStudent);
 router.get("/", studentController.getStudents);
 
+router.get(
+  "/:studentId/consolidation-options",
+  studentController.getStudentConsolidationOptions
+);
+router.get(
+  "/:studentId/consolidated-assessment",
+  studentController.getConsolidatedAssessment
+);
+
 // get individual student by id
 router.get("/:id", studentController.getStudent);
 

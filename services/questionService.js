@@ -59,6 +59,16 @@ async function getPhysioTherapy() {
   });
 }
 
+async function getPhysiotherapyCategoryNames() {
+  const names = await Question.distinct("name", {
+    branch: "physiotherapy",
+    $or: [{ archieved: false }, { archieved: { $exists: false } }],
+  });
+  return (names || [])
+    .filter((n) => n != null && String(n).trim() !== "")
+    .sort((a, b) => String(a).localeCompare(String(b)));
+}
+
 async function getCustom(name) {
   return await Question.find({
     branch: "vocational",
@@ -505,6 +515,7 @@ module.exports = {
   getTemplateCase,
   getSpeechLanguage,
   getPhysioTherapy,
+  getPhysiotherapyCategoryNames,
   getCustom,
   getIndividualQ,
   getIndividualQByTitle,
