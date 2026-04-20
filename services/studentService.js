@@ -106,7 +106,7 @@ async function resetPwd(id, newPassword) {
   const updatedStudent = await Student.findOneAndUpdate(
     { _id: id },
     { password: encryptedPassword },
-    { new: true }
+    { new: true },
   );
 
   return updatedStudent;
@@ -118,7 +118,7 @@ async function feesUpdate(studentId, date, amount) {
     {
       $push: { fees: { date, amount, amountPaid: true } },
     },
-    { new: true }
+    { new: true },
   );
 }
 
@@ -130,7 +130,7 @@ async function studentUpdate(
   level,
   registerNo,
   gender,
-  newPassword
+  newPassword,
 ) {
   // Step 1: Update StudentMaster if it exists
   const studentMaster = await StudentMaster.findOne({ studentId: id });
@@ -171,7 +171,7 @@ async function studentDelete(id) {
     {
       $set: { archive: !student.archive },
     },
-    { new: true }
+    { new: true },
   );
 }
 
@@ -414,6 +414,81 @@ const getAllAssessments = async (studentId) => {
   }
 };
 
+const CONSOLIDATION_BRANCH_ORDER = [
+  "primary",
+  "secondary",
+  "vocational",
+  "selfhelp",
+  "custom",
+];
+
+async function getStudentConsolidationOptions(studentId) {
+  const all = (await getAllAssessments(studentId)) || [];
+
+  const assessmentBranches = CONSOLIDATION_BRANCH_ORDER.filter((b) =>
+    all.some((a) => a.branch === b),
+  );
+
+  const hasPhysiotherapy = all.some((a) => a.branch === "physiotherapy");
+
+  const customIdSet = new Set();
+  const customDocs = await CustomAssessment.find({
+    studentReference: studentId,
+  })
+    .select("answers.questionId")
+    .lean();
+  customDocs.forEach((doc) => {
+    (doc.answers || []).forEach((ans) => {
+      if (ans.questionId) customIdSet.add(String(ans.questionId));
+    });
+  });
+
+  let customCategoryNames = [];
+  if (customIdSet.size > 0) {
+    const qs = await Question.find({
+      _id: { $in: [...customIdSet] },
+      branch: "custom",
+    })
+      .select("name")
+      .lean();
+    customCategoryNames = [
+      ...new Set(qs.map((q) => q.name).filter(Boolean)),
+    ].sort((a, b) => String(a).localeCompare(String(b)));
+  }
+
+  const physioIdSet = new Set();
+  const physioDocs = await PhysioTherapyAssessment.find({
+    studentReference: studentId,
+  })
+    .select("answers.questionId")
+    .lean();
+  physioDocs.forEach((doc) => {
+    (doc.answers || []).forEach((ans) => {
+      if (ans.questionId) physioIdSet.add(String(ans.questionId));
+    });
+  });
+
+  let physiotherapyCategoryNames = [];
+  if (physioIdSet.size > 0) {
+    const qs = await Question.find({
+      _id: { $in: [...physioIdSet] },
+      branch: "physiotherapy",
+    })
+      .select("name")
+      .lean();
+    physiotherapyCategoryNames = [
+      ...new Set(qs.map((q) => q.name).filter(Boolean)),
+    ].sort((a, b) => String(a).localeCompare(String(b)));
+  }
+
+  return {
+    assessmentBranches,
+    customCategoryNames,
+    physiotherapyCategoryNames,
+    hasPhysiotherapy,
+  };
+}
+
 async function getUserStudents(id) {
   return await Staff.find({ _id: id }).populate({
     path: "students",
@@ -456,12 +531,19 @@ const updateGrowthAndDevelopment = async (studentId, recordId, growthData) => {
       throw new Error("Student not found");
     }
     const recordIndex = student.growthAndDevelopment.findIndex(
-      (record) => record._id.toString() === recordId
+      (record) => record._id.toString() === recordId,
     );
     if (recordIndex === -1) {
       throw new Error("Growth and development record not found");
     }
-    student.growthAndDevelopment[recordIndex] = growthData;
+
+    // ✅ Only update the data fields, never touch createdAt or _id
+    const existing = student.growthAndDevelopment[recordIndex];
+    existing.weight = growthData.weight;
+    existing.height = growthData.height;
+    existing.medications = growthData.medications;
+    existing.bovelAndSleepHabbits = growthData.bovelAndSleepHabbits;
+
     await student.save();
 
     const notification22 = new Notification({
@@ -490,7 +572,7 @@ const deleteGrowthAndDevelopment = async (studentId, recordId) => {
     }
 
     const recordIndex = student.growthAndDevelopment.findIndex(
-      (record) => record._id.toString() === recordId
+      (record) => record._id.toString() === recordId,
     );
     if (recordIndex === -1) {
       throw new Error("Growth and development record not found");

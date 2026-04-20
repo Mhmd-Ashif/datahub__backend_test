@@ -21,7 +21,7 @@ const activitySchema = new mongoose.Schema(
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const historySchema = new mongoose.Schema(
@@ -44,7 +44,7 @@ const historySchema = new mongoose.Schema(
       type: String,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const messageSchema = new mongoose.Schema({
@@ -68,7 +68,7 @@ const StudentSchema = new mongoose.Schema(
     phone: { type: Number, required: true, maxLength: 10 },
     gender: {
       type: String,
-      enum: ["MALE", "FEMALE"],
+      enum: ["MALE", "FEMALE", "male", "female", "Male", "Female"],
       required: true,
     },
     profilePic: {
@@ -149,7 +149,7 @@ const StudentSchema = new mongoose.Schema(
       default: [],
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const AdminSchema = new mongoose.Schema(
@@ -173,7 +173,7 @@ const AdminSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const StaffSchema = new mongoose.Schema(
@@ -266,7 +266,7 @@ const StaffSchema = new mongoose.Schema(
       ref: "StaffDetails",
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const SelfHelpSkillAssessmentSchema = new mongoose.Schema(
@@ -325,7 +325,7 @@ const SelfHelpSkillAssessmentSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const BasicDetailsSchema = new mongoose.Schema(
@@ -369,7 +369,7 @@ const BasicDetailsSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const PrimaryAssessmentSchema = new mongoose.Schema(
@@ -428,7 +428,7 @@ const PrimaryAssessmentSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const SecondaryAssessmentSchema = new mongoose.Schema(
@@ -487,7 +487,7 @@ const SecondaryAssessmentSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const VocationalAssessmentSchema = new mongoose.Schema(
@@ -546,7 +546,7 @@ const VocationalAssessmentSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const PhysioTherapyAssessmentSchema = new mongoose.Schema(
@@ -607,7 +607,7 @@ const PhysioTherapyAssessmentSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const CustomAssessmentSchema = new mongoose.Schema(
@@ -666,7 +666,7 @@ const CustomAssessmentSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const HomeProgramSchema = new mongoose.Schema(
@@ -738,7 +738,7 @@ const HomeProgramSchema = new mongoose.Schema(
       type: String,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // const TemplateCaseRecordSchema = new mongoose.Schema(
@@ -870,7 +870,7 @@ const TemplateCaseRecordSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const SpeechLanguageProfileSchema = new mongoose.Schema(
@@ -912,7 +912,7 @@ const SpeechLanguageProfileSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const SubgroupSchema = new mongoose.Schema({
@@ -990,7 +990,7 @@ const QuestionSchema = new mongoose.Schema(
     version: { type: Number, required: true, default: 1 },
     previousVersion: { type: mongoose.Schema.Types.ObjectId, ref: "Question" },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const WorkSpaceSchema = new mongoose.Schema(
@@ -1016,7 +1016,7 @@ const WorkSpaceSchema = new mongoose.Schema(
       enum: ["Staff", "Admin"],
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // const teachingLearningMaterialSchema = new mongoose.Schema(
@@ -1179,7 +1179,7 @@ const teachingLearningMaterialSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const staffMeetingsSchema = new mongoose.Schema(
@@ -1222,14 +1222,14 @@ const staffMeetingsSchema = new mongoose.Schema(
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 ); // `timestamps` adds `createdAt` and `updatedAt` fields
 
 const StaffMeeting = mongoose.model("StaffMeeting", staffMeetingsSchema);
 
 const TeachingLearningMaterial = mongoose.model(
   "TeachingLearningMaterial",
-  teachingLearningMaterialSchema
+  teachingLearningMaterialSchema,
 );
 
 const Student = mongoose.model("Student", StudentSchema);
@@ -1242,44 +1242,44 @@ const BasicDetails = mongoose.model("BasicDetails", BasicDetailsSchema);
 
 const PrimaryAssessment = mongoose.model(
   "PrimaryAssessment",
-  PrimaryAssessmentSchema
+  PrimaryAssessmentSchema,
 );
 
 const SelfHelpSkillAssessment = mongoose.model(
   "SelfHelpSkillAssessment",
-  SelfHelpSkillAssessmentSchema
+  SelfHelpSkillAssessmentSchema,
 );
 
 const SecondaryAssessment = mongoose.model(
   "SecondaryAssessment",
-  SecondaryAssessmentSchema
+  SecondaryAssessmentSchema,
 );
 
 const VocationalAssessment = mongoose.model(
   "VocationalAssessment",
-  VocationalAssessmentSchema
+  VocationalAssessmentSchema,
 );
 
 const PhysioTherapyAssessment = mongoose.model(
   "PhysioTherapyAssessment",
-  PhysioTherapyAssessmentSchema
+  PhysioTherapyAssessmentSchema,
 );
 
 const CustomAssessment = mongoose.model(
   "CustomAssessment",
-  CustomAssessmentSchema
+  CustomAssessmentSchema,
 );
 
 const HomeProgram = mongoose.model("HomeProgram", HomeProgramSchema);
 
 const TemplateCaseRecord = mongoose.model(
   "TemplateCaseRecord",
-  TemplateCaseRecordSchema
+  TemplateCaseRecordSchema,
 );
 
 const SpeechLanguageProfile = mongoose.model(
   "SpeechLanguageProfile",
-  SpeechLanguageProfileSchema
+  SpeechLanguageProfileSchema,
 );
 
 const Question = mongoose.model("Question", QuestionSchema);
