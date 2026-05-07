@@ -25,7 +25,7 @@ const getTeachingLearningMaterialById = async (id) => {
   try {
     return await TeachingLearningMaterial.findById(id).populate(
       "userId",
-      "userName"
+      "userName",
     );
   } catch (error) {
     throw new Error("Error fetching material by ID: " + error.message);
@@ -56,6 +56,7 @@ const deleteTeachingLearningMaterial = async (id) => {
 const addInspection = async (id, inspectionData) => {
   try {
     console.log(inspectionData);
+    console.log(id);
     const material = await TeachingLearningMaterial.findById(id);
     if (!material) {
       throw new Error("Teaching material not found");
@@ -63,6 +64,7 @@ const addInspection = async (id, inspectionData) => {
     material.inspections.push(inspectionData);
     return await material.save();
   } catch (error) {
+    console.log(error);
     throw new Error("Error adding inspection: " + error.message);
   }
 };
@@ -96,7 +98,7 @@ const deleteInspection = async (materialId, inspectionId) => {
     }
 
     material.inspections = material.inspections.filter(
-      (inspection) => inspection.userName != inspectionId
+      (inspection) => inspection.userName != inspectionId,
     );
 
     return await material.save();
