@@ -72,9 +72,7 @@ function orderQuestionsLikeConductAssessment(questions, assessmentType) {
     return arr;
   }
 
-  arr.sort(
-    (a, b) => (Number(a.questionNo) || 0) - (Number(b.questionNo) || 0),
-  );
+  arr.sort((a, b) => (Number(a.questionNo) || 0) - (Number(b.questionNo) || 0));
 
   if (assessmentType === "selfhelp") {
     arr.sort(
@@ -95,10 +93,15 @@ function orderQuestionsLikeConductAssessment(questions, assessmentType) {
 
 /** Normalize populated or raw questionId on an answer subdoc. */
 function normalizeAnswerQuestionId(ans) {
-  if (!ans || ans.questionId == null) return "";
-  const q = ans.questionId;
-  if (typeof q === "object" && q._id != null) return String(q._id);
-  return String(q);
+  if (!ans) return "";
+  const qid = ans.questionId;
+  if (qid == null) return "";
+  // Shape B: populated subdocument — extract the _id field
+  if (typeof qid === "object" && !Buffer.isBuffer(qid) && qid._id != null) {
+    return String(qid._id);
+  }
+  // Shape A / C: raw ObjectId or string
+  return String(qid);
 }
 
 /**
