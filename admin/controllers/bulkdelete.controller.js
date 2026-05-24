@@ -1,5 +1,6 @@
 const StudentLeave = require("../models/studentLeave");
 const StaffLeave = require("../models/staffLeave");
+const AdminLeave = require("../models/adminLeave");
 
 exports.bulkDeleteLeaves = async (req, res) => {
   try {
@@ -10,6 +11,7 @@ exports.bulkDeleteLeaves = async (req, res) => {
 
     await StaffLeave.deleteMany({ _id: { $in: ids } });
     await StudentLeave.deleteMany({ _id: { $in: ids } });
+    await AdminLeave.deleteMany({ _id: { $in: ids } });
 
     res.json({ message: "Deleted successfully" });
   } catch (error) {

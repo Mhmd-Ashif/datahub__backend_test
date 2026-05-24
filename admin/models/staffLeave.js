@@ -7,7 +7,7 @@ const sessionMsgSchema = new mongoose.Schema({
 
 const StaffLeaveSchema = new mongoose.Schema(
   {
-    staffId: {
+    staffId: {  
       type: mongoose.Schema.Types.ObjectId,
       ref: "Staff",
       required: true,

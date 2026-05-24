@@ -28,6 +28,7 @@ const cron = require("node-cron");
 const axios = require("axios");
 const studentOverviewController = require("./controllers/overviewController.js");
 const staffLeaveRoutes = require("./admin/routes/staffLeave.routes.js");
+const adminLeaveRoutes = require("./admin/routes/adminLeave.route.js");
 const studentLeaveRoutes = require("./admin/routes/studentLeave.routes.js");
 const messageRoutes = require("./admin/routes/message.routes.js");
 const announcementRoutes = require("./admin/routes/announcement.routes.js");
@@ -156,6 +157,8 @@ app.use("/api/dbassessments/db", dashboardsRoutes);
 app.use("/api/admissions", admissionRoutes);
 app.use("/api/admission-form", admissionFormRoutes);
 app.use("/api/staff-leave", staffLeaveRoutes);
+app.use("/api/admin-leave", adminLeaveRoutes);
+
 app.use("/api/student-leave", studentLeaveRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/announcements", announcementRoutes);
