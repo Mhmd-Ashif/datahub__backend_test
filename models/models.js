@@ -205,6 +205,7 @@ const StaffSchema = new mongoose.Schema(
         "specialEducator",
         "headOfPhysioTherapy",
         "physioTherapist",
+        "headOfTeacherAssistant",
         "teacherAssistant",
         "speechTherapist",
         "occupationalAssistant",
