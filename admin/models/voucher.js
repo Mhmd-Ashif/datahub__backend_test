@@ -12,7 +12,7 @@ const voucherSchema = new mongoose.Schema(
     authorisedBy: { type: String },
     paidBy: {
       type: String,
-      enum: ["Cash", "Cheque", "NEFT", "IMPS"],
+      enum: ["Cash", "Cheque", "NEFT", "IMPS", "Net Banking"],
       required: true,
     },
     drawnOnBank: { type: String },
