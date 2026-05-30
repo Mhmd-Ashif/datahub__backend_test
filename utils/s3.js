@@ -10,7 +10,7 @@ const s3 = new AWS.S3({
   region: "auto",
 });
 
-const uploadToR2 = async (file) => {
+const uploadToS3 = async (file) => {
   const fileExtension = path.extname(file.originalname);
   const key = `${uuidv4()}${fileExtension}`;
 
@@ -26,7 +26,7 @@ const uploadToR2 = async (file) => {
   return `${process.env.R2_PUBLIC_URL}/${key}`;
 };
 
-const deleteFromR2 = async (fileUrl) => {
+const deleteFromS3 = async (fileUrl) => {
   const key = fileUrl.split("/").pop();
 
   await s3
@@ -38,6 +38,6 @@ const deleteFromR2 = async (fileUrl) => {
 };
 
 module.exports = {
-  uploadToR2,
-  deleteFromR2,
+  uploadToS3,
+  deleteFromS3,
 };
