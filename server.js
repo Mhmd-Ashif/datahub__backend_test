@@ -47,6 +47,8 @@ const BulkDelete = require("./admin/routes/bulkdelete.routes.js");
 const StudentBasicDetailsRoute = require("./admin/routes/basicDetails.routes.js");
 const donorRoutes = require("./admin/routes/donor.routes.js");
 const voucherRoutes = require("./admin/routes/voucher.routes.js");
+const staffRegistrationRoutes = require("./admin/routes/staffRegistration.route.js");
+const parentCaseAccessRoutes = require("./admin/routes/parentCaseAccess.routes.js");
 
 dotenv.config();
 
@@ -178,6 +180,8 @@ app.use("/api/student-basic-details", StudentBasicDetailsRoute);
 app.use("/api/donor", donorRoutes);
 
 app.use("/api/vouchers", voucherRoutes);
+app.use("/api/staff-registration", staffRegistrationRoutes);
+app.use("/api/parent-case", parentCaseAccessRoutes);
 
 const connectDB = async () => {
   try {

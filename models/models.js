@@ -172,6 +172,14 @@ const AdminSchema = new mongoose.Schema(
         ref: "Student",
       },
     ],
+    isSuperAdmin: {
+      type: Boolean,
+      default: false,
+    },
+    isAdmin: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );
@@ -243,6 +251,16 @@ const StaffSchema = new mongoose.Schema(
     isSuperAdmin: {
       type: Boolean,
       default: false,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    workStartDate: {
+      type: Date,
+    },
+    workEndDate: {
+      type: Date,
     },
     access: {
       type: [
