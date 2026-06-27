@@ -49,6 +49,7 @@ const donorRoutes = require("./admin/routes/donor.routes.js");
 const voucherRoutes = require("./admin/routes/voucher.routes.js");
 const staffRegistrationRoutes = require("./admin/routes/staffRegistration.route.js");
 const parentCaseAccessRoutes = require("./admin/routes/parentCaseAccess.routes.js");
+const bankVoucherRoutes = require("./admin/routes/bankvoucher.route.js");
 
 dotenv.config();
 
@@ -180,6 +181,8 @@ app.use("/api/student-basic-details", StudentBasicDetailsRoute);
 app.use("/api/donor", donorRoutes);
 
 app.use("/api/vouchers", voucherRoutes);
+app.use("/api/bank-vouchers", bankVoucherRoutes);
+
 app.use("/api/staff-registration", staffRegistrationRoutes);
 app.use("/api/parent-case", parentCaseAccessRoutes);
 
