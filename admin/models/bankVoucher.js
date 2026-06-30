@@ -17,6 +17,8 @@ const bankVoucherSchema = new mongoose.Schema(
     },
     drawnOnBank: { type: String },
     chequeNumber: { type: String },
+    referenceNumber: { type: String },
+    transactionDate: { type: Date },
   },
   { timestamps: true },
 );
