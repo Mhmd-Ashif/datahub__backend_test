@@ -72,6 +72,7 @@ router.delete("/:id", controller.deleteMaterial); // Soft delete material by ID
 router.delete("/del/:id", controller.deleteMaterialPermanent); // Permanent delete
 
 // --- Transfer materials ---
+router.get("/staff/:userId", controller.getMaterialsByStaff);
 
 // --- Inspections ---
 // Add inspection to material
@@ -82,13 +83,13 @@ router.put("/shift-material/:id", controller.shiftRequestedMaterial);
 // Update specific inspection for a material
 router.put(
   "/inspection/:materialId/:inspectionId",
-  controller._updateInspection
+  controller._updateInspection,
 );
 
 // Delete specific inspection from a material
 router.delete(
   "/inspection/:materialId/:inspectionId",
-  controller._deleteInspection
+  controller._deleteInspection,
 );
 
 // --- Update a specific material item inside a TLM ---
@@ -97,7 +98,7 @@ router.put("/:tlmId/material/:materialId", controller.updateMaterialItem);
 // Update individual inspection (bulk or special case)
 router.put(
   "/update/induvidual/material/inspection",
-  controller.updateInduvidualInspection
+  controller.updateInduvidualInspection,
 );
 
 module.exports = router;

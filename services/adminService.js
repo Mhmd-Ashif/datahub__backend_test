@@ -46,14 +46,14 @@ async function getStaffs() {
 
 async function getStudents() {
   return await Student.find({ archive: false }).select(
-    "_id registerNo name level"
+    "_id registerNo name level",
   );
 }
 
 async function getStudentById(id) {
   console.log(id);
   return await StudentMaster.findOne({ studentId: id }).select(
-    "_id registerNo name level fathersName mothersName"
+    "_id registerNo name level fathersName mothersName",
   );
 }
 
@@ -61,7 +61,7 @@ async function addStudents(staffId, studentId) {
   return await Staff.findByIdAndUpdate(
     { _id: staffId },
     { $push: { students: studentId } },
-    { new: true }
+    { new: true },
   );
 }
 
@@ -69,7 +69,7 @@ async function removeStudents(staffId, studentId) {
   return await Staff.findByIdAndUpdate(
     { _id: staffId },
     { $pull: { students: studentId } },
-    { new: true }
+    { new: true },
   );
 }
 
@@ -77,7 +77,7 @@ async function editAccess(staffId, data) {
   return await Staff.findByIdAndUpdate(
     { _id: staffId },
     { $set: { access: data } },
-    { new: true }
+    { new: true },
   );
 }
 
@@ -88,9 +88,19 @@ const getAllUsernames = async () => {
     const staffUsernames = await Staff.find({}, "userName");
 
     // Combine and format the output
+    // const allUsernames = [
+    //   ...adminUsernames.map((admin) => admin.userName),
+    //   ...staffUsernames.map((staff) => staff.userName),
+    // ];
     const allUsernames = [
-      ...adminUsernames.map((admin) => admin.userName),
-      ...staffUsernames.map((staff) => staff.userName),
+      ...adminUsernames.map((admin) => ({
+        _id: admin._id,
+        userName: admin.userName,
+      })),
+      ...staffUsernames.map((staff) => ({
+        _id: staff._id,
+        userName: staff.userName,
+      })),
     ];
 
     return allUsernames;
