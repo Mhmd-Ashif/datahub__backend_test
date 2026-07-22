@@ -21,8 +21,9 @@ const donationSchema = new mongoose.Schema(
     transactionReference: { type: String },
     bank: { type: String },
     branch: { type: String },
+    clearedOn: { type: Date },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.model("Donation", donationSchema);
