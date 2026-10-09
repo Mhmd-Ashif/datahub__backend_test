@@ -76,6 +76,17 @@ router.post("/initiate", async (req, res) => {
   }
 });
 
+// ─── GET /staff-registration/next-user-id ────────────────────────────────────
+// Returns the next auto-generated userId so CreateStaffPage can pre-fill it.
+router.get("/next-user-id", async (req, res) => {
+  try {
+    const id = await nextUserId();
+    res.json({ nextUserId: id });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to compute next userId" });
+  }
+});
+
 // ─── GET /staff-registration/all ─────────────────────────────────────────────
 router.get("/all", async (req, res) => {
   try {
@@ -242,12 +253,13 @@ router.put("/:id/approve", async (req, res) => {
       profilePic: submittedData.photoUrl || "",
     });
 
-    // Save form answers as StaffDetails
+    // Save form answers as StaffDetails — upsert so we never duplicate
     if (formAnswers && formAnswers.length > 0) {
-      const details = await StaffDetails.create({
-        staffId: newStaff._id,
-        details: formAnswers,
-      });
+      const details = await StaffDetails.findOneAndUpdate(
+        { staffId: newStaff._id },
+        { staffId: newStaff._id, details: formAnswers },
+        { new: true, upsert: true },
+      );
       await Staff.findByIdAndUpdate(newStaff._id, { details: details._id });
     }
 
