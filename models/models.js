@@ -278,6 +278,11 @@ const StaffSchema = new mongoose.Schema(
         { view: "assessments", canView: false, canEdit: false },
         { view: "specialEducation", canView: false, canEdit: false },
         { view: "growthAndDevelopment", canView: false, canEdit: false },
+        { view: "website", canView: false, canEdit: false },
+        { view: "contactForm", canView: false, canEdit: false },
+        { view: "newsletter", canView: false, canEdit: false },
+        { view: "feedback", canView: false, canEdit: false },
+        { view: "gallery", canView: false, canEdit: false },
       ],
     },
     details: {
