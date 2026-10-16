@@ -1,47 +1,94 @@
-const nodemailer = require("nodemailer");
+/**
+ * Brevo transactional email client.
+ *
+ * Required environment variables:
+ * BREVO_API_KEY
+ * BREVO_SENDER_EMAIL
+ * ADMIN_EMAIL
+ *
+ * Optional:
+ * BREVO_SENDER_NAME
+ *
+ * Sending is best-effort: email failures are logged but
+ * never thrown, so they do not break the API response.
+ */
 
-// ── Transporter — created once, reused for all sends ─────────────────────────
-// Reads GMAIL_USER, GMAIL_PASSWORD, ADMIN_EMAIL from env.
-// Sending is always best-effort: errors are logged but never thrown,
-// so a mail failure never breaks the API response to the user.
+let senderConfig = null;
 
-let _transporter = null;
+function getSenderConfig() {
+  if (senderConfig) return senderConfig;
 
-function getTransporter() {
-  if (_transporter) return _transporter;
-  _transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: process.env.GMAIL_USER,
-      pass: process.env.GMAIL_PASSWORD, // use an App Password, not account password
-    },
-  });
-  return _transporter;
+  const apiKey = process.env.BREVO_API_KEY?.trim();
+  const senderEmail = "support@webgi.in";
+  const senderName = "Web Global Innovations";
+
+  if (!apiKey || !senderEmail) {
+    throw new Error(
+      "Missing BREVO_API_KEY or BREVO_SENDER_EMAIL environment variable",
+    );
+  }
+
+  senderConfig = { apiKey, senderEmail, senderName };
+  return senderConfig;
 }
 
 /**
  * Send an email notification to the admin.
- * Always resolves — never rejects (errors are logged to console only).
  *
  * @param {{ subject: string, html: string, text?: string }} options
  */
 const notifyAdmin = async ({ subject, html, text }) => {
-  const adminEmail = process.env.ADMIN_EMAIL;
-  if (!adminEmail || !process.env.GMAIL_USER || !process.env.GMAIL_PASSWORD) {
-    console.warn(
-      "[mailer] Email env vars not configured — skipping notification.",
-    );
+  const adminEmail = process.env.ADMIN_EMAIL?.trim();
+
+  if (!adminEmail) {
+    console.warn("[mailer] ADMIN_EMAIL is not configured.");
     return;
   }
+
   try {
-    const info = await getTransporter().sendMail({
-      from: `"Vruksh DataHub" <${process.env.GMAIL_USER}>`,
-      to: adminEmail,
-      subject,
-      text: text || subject,
-      html,
+    const { apiKey, senderEmail, senderName } = getSenderConfig();
+
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        "api-key": apiKey,
+      },
+      body: JSON.stringify({
+        sender: {
+          name: senderName,
+          email: senderEmail,
+        },
+        to: [{ email: adminEmail }],
+        subject,
+        htmlContent: html || undefined,
+        textContent: text || subject,
+      }),
     });
-    console.log(`[mailer] Notification sent: ${info.messageId}`);
+
+    const responseBody = await response.text();
+
+    if (!response.ok) {
+      console.error(
+        `[mailer] Brevo API failed (${response.status}):`,
+        responseBody,
+      );
+      return;
+    }
+
+    let result = {};
+    try {
+      result = responseBody ? JSON.parse(responseBody) : {};
+    } catch {
+      // A successful response may not contain a JSON body.
+    }
+
+    console.log(
+      `[mailer] Notification sent successfully. Message ID: ${
+        result.messageId || "accepted by Brevo"
+      }`,
+    );
   } catch (err) {
     console.error("[mailer] Failed to send email notification:", err.message);
   }
