@@ -761,6 +761,13 @@ const HomeProgramSchema = new mongoose.Schema(
     remarks: {
       type: String,
     },
+    parentStatus: {
+      type: String,
+      enum: ["not_started", "in_progress", "completed"],
+      default: "not_started",
+    },
+    parentStartedAt: { type: Date },
+    parentCompletedAt: { type: Date },
   },
   { timestamps: true },
 );
@@ -993,7 +1000,13 @@ const QuestionSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ["text", "multiple-choice", "boolean", "structured-table"],
+      enum: [
+        "text",
+        "multiple-choice",
+        "multiple-select",
+        "boolean",
+        "structured-table",
+      ],
       required: true,
     },
     reasonBox: {

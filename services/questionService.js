@@ -151,7 +151,7 @@ async function updateIndividualQuestion(updates) {
       ...data, // Apply updates
       version: oldQuestion.version + 1, // Increment version
       previousVersion: oldQuestion._id, // Link to old question
-      archived: false, // Ensure new version is active
+      archieved: false, // Ensure new version is active
       _id: new mongoose.Types.ObjectId(), // Assign a new ID
     });
 
@@ -165,7 +165,7 @@ async function delQ(id) {
   return await Question.findByIdAndUpdate(
     id,
     { archieved: true },
-    { new: true }
+    { new: true },
   );
 }
 
