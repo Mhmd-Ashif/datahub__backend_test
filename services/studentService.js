@@ -280,6 +280,7 @@ async function studentPermanentStudent(id) {
 // };
 
 const getAllAssessments = async (studentId) => {
+  console.log("control reached in getAllAssessments");
   try {
     // Fetch all assessments related to the student, populating the userName from Staff
     const primaryAssessments = await PrimaryAssessment.find({
@@ -345,6 +346,8 @@ const getAllAssessments = async (studentId) => {
       .sort({ createdAt: -1 });
 
     // Combine all assessments into a single array
+    console.log("this is vocatinal assss:::");
+    console.log(...vocationalAssessments);
 
     const assessments = [
       ...primaryAssessments.map((assessment) => ({
@@ -363,7 +366,7 @@ const getAllAssessments = async (studentId) => {
         goal: assessment.goal,
         review: assessment.review,
         date: assessment.date,
-        userName: assessment.staffReference.userName || null,
+        userName: assessment.staffReference?.userName || null,
         startDate: assessment.startDate,
         endDate: assessment.endDate,
       })),
