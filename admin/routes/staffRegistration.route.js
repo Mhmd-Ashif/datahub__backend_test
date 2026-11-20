@@ -102,6 +102,24 @@ router.get("/all", async (req, res) => {
   }
 });
 
+// Questions the registration form asks: those flagged "ask in registration
+// form" (older questions without the flag count as asked), minus any whose
+// "show only when…" trigger question is not itself asked – that trigger could
+// never be answered on the form.
+async function registrationQuestions() {
+  const all = await StaffDetailsQuestion.find({
+    askInRegistration: { $ne: false },
+  })
+    .sort({ questionNo: 1 })
+    .lean();
+  const ids = new Set(all.map((q) => String(q._id)));
+  return all.filter(
+    (q) =>
+      !q.conditional?.triggerQuestionId ||
+      ids.has(String(q.conditional.triggerQuestionId)),
+  );
+}
+
 // ─── GET /staff-registration/token/:token ────────────────────────────────────
 // Public – invitee fetches questions via token
 router.get("/token/:token", async (req, res) => {
@@ -123,9 +141,9 @@ router.get("/token/:token", async (req, res) => {
     }
 
     // Only return active questions sorted by questionNo
-    const questions = await StaffDetailsQuestion.find()
-      .sort({ questionNo: 1 })
-      .lean();
+    // Only questions marked "ask in registration form" (legacy questions
+    // without the flag are treated as asked).
+    const questions = await registrationQuestions();
 
     res.json({ registration, questions });
   } catch (err) {
@@ -189,8 +207,16 @@ router.put("/submit/:token", async (req, res) => {
       return res.status(400).json({ error: "Link expired" });
     }
 
+    // Keep only answers to questions that are part of the registration form,
+    // so a crafted request cannot fill fields the form never asked.
+    const asked = await registrationQuestions();
+    const askedIds = new Set(asked.map((q) => String(q._id)));
+    const cleanAnswers = (Array.isArray(formAnswers) ? formAnswers : []).filter(
+      (a) => a && askedIds.has(String(a.questionId)),
+    );
+
     registration.submittedData = submittedData;
-    registration.formAnswers = formAnswers || [];
+    registration.formAnswers = cleanAnswers;
     registration.status = "submitted";
     registration.registrationSubmittedDate = new Date();
     registration.tempPhotoUrl = undefined;

@@ -25,7 +25,7 @@ const fileFilter = (req, file, cb) => {
   } else {
     cb(
       new Error("Invalid file type. Only JPEG, PNG and GIF are allowed."),
-      false
+      false,
     );
   }
 };
@@ -161,7 +161,7 @@ router.put("/submit-admin/:id", async (req, res) => {
     const form = await AdmissionForm.findByIdAndUpdate(
       req.params.id,
       { adminAnswers: answers, photoUrl },
-      { new: true }
+      { new: true },
     );
 
     res.json(form);
@@ -196,7 +196,7 @@ router.post("/save-progress/:id", async (req, res) => {
         photoUrl,
         siblings,
       },
-      { new: true }
+      { new: true },
     );
 
     res.json(form);
@@ -331,7 +331,7 @@ router.post("/final-submit/:id", async (req, res) => {
         status: "finished",
         studentId: studentMaster.studentId,
       },
-      { new: true }
+      { new: true },
     );
 
     res.json({
@@ -372,7 +372,7 @@ router.put("/update-fields/:id", async (req, res) => {
 
       adminAnswersUpdated.forEach((incoming) => {
         const index = form.adminAnswers.findIndex(
-          (a) => a.questionId.toString() === incoming.questionId
+          (a) => a.questionId.toString() === incoming.questionId,
         );
         if (index !== -1) {
           form.adminAnswers[index].answer = incoming.answer;
@@ -393,7 +393,7 @@ router.put("/update-fields/:id", async (req, res) => {
 
       parentsAnswersUpdated.forEach((incoming) => {
         const index = form.parentsAnswers.findIndex(
-          (a) => a.questionId.toString() === incoming.questionId
+          (a) => a.questionId.toString() === incoming.questionId,
         );
         if (index !== -1) {
           form.parentsAnswers[index].answer = incoming.answer;
@@ -439,7 +439,7 @@ router.delete("/delete/:id", async (req, res) => {
     // Decrement admissionNumber for forms with higher numbers
     const updated = await AdmissionForm.updateMany(
       { admissionNumber: { $gt: deletedNumber } },
-      { $inc: { admissionNumber: -1 } }
+      { $inc: { admissionNumber: -1 } },
     );
 
     res.json({

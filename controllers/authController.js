@@ -1,13 +1,35 @@
 const authService = require("../services/authService");
+const { signToken } = require("../utils/authToken");
 
 async function login(req, res) {
   try {
     const { username, password } = req.body;
     const { user, userType, token } = await authService.login(
       username,
-      password
+      password,
     );
-    res.json({ message: "Login successful", user, userType, token });
+
+    // Signed, expiring token used by the protected routes (staff details,
+    // announcements, access management). It is issued for BOTH Admin-collection
+    // and Staff-collection users. If it cannot be signed the login is refused
+    // with a clear message – a login that succeeds without a token would leave
+    // the user unable to use any protected screen.
+    let authToken;
+    try {
+      authToken = signToken({
+        id: user._id,
+        kind: userType === "admin" ? "admin" : "staff",
+        passwordHash: user.password,
+      });
+    } catch (e) {
+      console.error("[auth] could not issue authToken:", e.message);
+      return res.status(500).json({
+        message:
+          "Login is temporarily unavailable: the server is missing its security configuration. Please contact the administrator.",
+      });
+    }
+
+    res.json({ message: "Login successful", user, userType, token, authToken });
   } catch (error) {
     res.status(400).json({ message: error.message });
   }

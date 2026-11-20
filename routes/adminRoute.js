@@ -3,6 +3,8 @@ const adminController = require("../controllers/adminController");
 const multer = require("multer");
 const { uploadToS3, deleteFromS3 } = require("../utils/s3");
 const { Staff } = require("../models/models");
+const { requireAccessManager } = require("../middlewares/requireAuth");
+const accessService = require("../admin/services/access.service");
 
 const router = express.Router();
 
@@ -16,7 +18,21 @@ router.get("/students", adminController.getStudents);
 router.get("/students/:id", adminController.getStudentById);
 router.put("/admin/staff/add-student", adminController.addStudents);
 router.put("/admin/staff/remove-student", adminController.removeStudents);
-router.put("/admin/staff/access", adminController.editAccess);
+// Was open to anyone. Now requires a logged-in Super Admin / access manager and
+// follows the same rules as /api/access (see admin/services/access.service.js).
+router.put("/admin/staff/access", requireAccessManager, async (req, res) => {
+  try {
+    const r = await accessService.updateStaffAccess({
+      actor: req.auth,
+      staffId: req.body?.staffId,
+      entries: req.body?.accessData,
+    });
+    res.status(r.status).json(r.body);
+  } catch (err) {
+    console.error("[access]", err);
+    res.status(500).json({ message: "Something went wrong." });
+  }
+});
 
 router.get("/admin/get-all-staff-usernames", adminController.getUsernames);
 
@@ -70,7 +86,7 @@ router.post(
       console.error("Error uploading profile picture:", error);
       res.status(500).json({ error: error.message });
     }
-  }
+  },
 );
 
 module.exports = router;

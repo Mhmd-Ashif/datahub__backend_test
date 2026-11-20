@@ -34,6 +34,7 @@ const messageRoutes = require("./admin/routes/message.routes.js");
 const announcementRoutes = require("./admin/routes/announcement.routes.js");
 const StaffDetailsQuestion = require("./admin/models/staffDetailsQuestion.js");
 const staffDetailsRoutes = require("./admin/routes/staffDetails.routes.js");
+const accessRoutes = require("./admin/routes/access.routes.js");
 const materialRoute = require("./routes/materialRoute.js");
 const materialRequest = require("./routes/materialRequest.js");
 const donationRoutes = require("./admin/routes/donation.routes.js");
@@ -167,6 +168,7 @@ app.use("/api/student-leave", studentLeaveRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/announcements", announcementRoutes);
 app.use("/api/staff-details", staffDetailsRoutes);
+app.use("/api/access", accessRoutes);
 
 app.use("/api/materialrequest", materialRequest);
 app.use("/api/materialroute", materialRoute);

@@ -15,7 +15,17 @@ async function createAdmin(data) {
   }
 }
 
+// Access is only ever changed through the guarded access routes
+// (/api/access and PUT /api/admin/admin/staff/access). Stripping it here stops
+// the generic create/update calls being used to bypass those rules, and stops a
+// stale copy of the access list in an edit form overwriting a newer change.
+function withoutAccess(data) {
+  const { access, ...rest } = data || {};
+  return rest;
+}
+
 async function createStaff(data) {
+  data = withoutAccess(data);
   console.log(data);
   const salt = await bcrypt.genSalt(5);
   data.password = await bcrypt.hash(data.password, salt);
@@ -25,6 +35,7 @@ async function createStaff(data) {
 }
 
 async function updateStaff(staffId, data) {
+  data = withoutAccess(data);
   if (data.password) {
     const salt = await bcrypt.genSalt(5);
     data.password = await bcrypt.hash(data.password, salt);

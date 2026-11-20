@@ -3,58 +3,91 @@ const {
   createAnnouncement,
   getAnnouncements,
   getAllAnnouncementsForAdmin,
+  getRecipients,
+  getAudienceOptions,
+  searchStudents,
   markAsSeen,
   deleteAnnouncement,
 } = require("../services/announcement.service.js");
+const { requireManager } = require("../../middlewares/requireAuth");
 
 const router = express.Router();
 
-// Admin routes
-router.post("/", async (req, res) => {
+const sendError = (res, error, fallback = 500) =>
+  res.status(error.status || fallback).json({
+    message: error.message,
+    error: error.message,
+  });
+
+// ── Admin routes (admin + management roles only) ─────────────────────────────
+router.post("/", requireManager, async (req, res) => {
   try {
     const announcement = await createAnnouncement(req.body);
     res.status(201).json(announcement);
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    sendError(res, error, 400);
   }
 });
 
-router.get("/admin", async (req, res) => {
+router.get("/admin", requireManager, async (req, res) => {
   try {
-    const announcements = await getAllAnnouncementsForAdmin();
-    res.json(announcements);
+    res.json(await getAllAnnouncementsForAdmin());
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    sendError(res, error);
   }
 });
 
-router.delete("/:id", async (req, res) => {
+// Suggestions while typing a student's name / register number
+router.get("/student-suggestions", requireManager, async (req, res) => {
+  try {
+    res.json(await searchStudents(req.query.q, req.query.limit));
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+// Head-count for "All students"
+router.get("/audience-options", requireManager, async (req, res) => {
+  try {
+    res.json(await getAudienceOptions());
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+// Who it was meant for, and who has / hasn't seen it
+router.get("/:id/recipients", requireManager, async (req, res) => {
+  try {
+    res.json(await getRecipients(req.params.id));
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+router.delete("/:id", requireManager, async (req, res) => {
   try {
     await deleteAnnouncement(req.params.id);
     res.json({ message: "Announcement deleted successfully" });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    sendError(res, error);
   }
 });
 
-// User routes
+// ── User routes (staff / parents) ────────────────────────────────────────────
 router.get("/", async (req, res) => {
   try {
     const { userId, userType } = req.query;
-    const announcements = await getAnnouncements(userId, userType);
-    console.log("****************", announcements, "******************");
-    res.json(announcements);
+    res.json(await getAnnouncements(userId, userType));
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    sendError(res, error);
   }
 });
 
 router.post("/:id/seen", async (req, res) => {
   try {
-    const announcement = await markAsSeen(req.params.id, req.body.userId);
-    res.json(announcement);
+    res.json(await markAsSeen(req.params.id, req.body.userId));
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    sendError(res, error);
   }
 });
 

@@ -81,6 +81,9 @@ const StaffDetailsQuestionSchema = new mongoose.Schema(
     helperText: String, // shown below the field in the form
     validations: [ValidationRuleSchema],
     conditional: ConditionalSchema, // if present, question is hidden unless condition met
+    // Asked on the public staff registration form only when true. Questions
+    // saved before this flag existed have no value and count as true.
+    askInRegistration: { type: Boolean, default: true },
   },
   { timestamps: true },
 );
